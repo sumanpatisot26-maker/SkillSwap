@@ -413,7 +413,8 @@ export function MarketplaceView({
                   <SmartImage
                     src={thumb.src}
                     alt={`${offer.title} — ${thumb.alt}`}
-                    className="h-full w-full transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full"
+                    imgClassName="transition-transform duration-300 group-hover:scale-105"
                     fallback={
                       <div
                         className={`h-full w-full bg-gradient-to-br ${meta.bar} flex items-center justify-center`}

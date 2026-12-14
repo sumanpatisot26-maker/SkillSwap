@@ -18,6 +18,7 @@ import {
   Medal,
   Repeat2,
   Share2,
+  ShieldCheck,
   Sparkles,
   Star,
   Store,
@@ -30,6 +31,7 @@ import type { CityLocation, Member, SkillOffer, SkillSwapState } from '../types/
 import {
   LOCATIONS,
   MAX_ACTIVE_BOOKINGS,
+  getOpenFutureSlotsCount,
   getTopMentorsLeaderboard,
 } from '../core/skillSwapEngine';
 import {
@@ -67,21 +69,24 @@ const BADGE_ICONS: Record<AchievementBadge['id'], typeof Award> = {
 
 const PODIUM_STYLES = [
   {
-    card: 'border-amber-300/90 dark:border-amber-400/35 bg-gradient-to-br from-amber-50/90 via-white to-amber-50/40 dark:from-amber-500/10 dark:via-[#191236] dark:to-[#100D27]',
+    card: 'border-amber-300 dark:border-amber-400/45 bg-gradient-to-b from-amber-50/80 via-white to-white dark:from-amber-500/10 dark:via-[#191236] dark:to-[#130E2D]',
     badge: 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950',
-    label: '1st · Gold',
+    label: '#1 · Gold Mentor',
+    ring: 'ring-amber-400',
     medalColor: 'text-amber-500',
   },
   {
-    card: 'border-slate-300/90 dark:border-slate-500/35 bg-gradient-to-br from-slate-50/90 via-white to-slate-100/50 dark:from-slate-500/10 dark:via-[#191236] dark:to-[#100D27]',
-    badge: 'bg-gradient-to-r from-slate-300 to-slate-400 text-slate-950',
-    label: '2nd · Silver',
+    card: 'border-slate-300 dark:border-slate-400/40 bg-gradient-to-b from-slate-50/90 via-white to-white dark:from-slate-400/10 dark:via-[#191236] dark:to-[#130E2D]',
+    badge: 'bg-gradient-to-r from-slate-200 to-slate-400 text-slate-950',
+    label: '#2 · Silver Mentor',
+    ring: 'ring-slate-300',
     medalColor: 'text-slate-400',
   },
   {
-    card: 'border-orange-300/90 dark:border-orange-500/35 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/30 dark:from-orange-500/10 dark:via-[#191236] dark:to-[#100D27]',
+    card: 'border-orange-300 dark:border-orange-400/40 bg-gradient-to-b from-orange-50/75 via-white to-white dark:from-orange-500/10 dark:via-[#191236] dark:to-[#130E2D]',
     badge: 'bg-gradient-to-r from-amber-600 to-orange-600 text-white',
-    label: '3rd · Bronze',
+    label: '#3 · Bronze Mentor',
+    ring: 'ring-orange-400',
     medalColor: 'text-amber-700 dark:text-orange-400',
   },
 ];
@@ -97,20 +102,30 @@ export function DashboardView({
   onNavigateTab,
   onStartDemo,
 }: DashboardViewProps) {
+  const now = Date.now();
   const impact = useMemo(() => getPlatformImpactStats(state), [state]);
   const topMentors = useMemo(
     () => getTopMentorsLeaderboard(state).slice(0, 3),
     [state]
   );
   const regionalMentors = useMemo(
-    () => getBestMentorsByLocation(state, selectedLocation).slice(0, 6),
-    [state, selectedLocation]
+    () => getBestMentorsByLocation(state, selectedLocation, now).slice(0, 6),
+    [state, selectedLocation, now]
   );
   const achievements = useMemo(
     () => getMemberAchievements(state, activeMember.id),
     [state, activeMember.id]
   );
   const activity = useMemo(() => getRecentLearningActivity(state), [state]);
+
+  const totalOpenSlots = useMemo(
+    () =>
+      state.offers.reduce(
+        (sum, o) => sum + getOpenFutureSlotsCount(o, state.bookings, now),
+        0
+      ),
+    [state.offers, state.bookings, now]
+  );
 
   // Animated count-up statistics
   const animExchanges = useAnimatedNumber(impact.completedExchanges);
@@ -122,28 +137,25 @@ export function DashboardView({
 
   const howItWorksSteps = [
     {
-      step: 'STEP 1',
-      title: 'SHARE YOUR SKILLS',
-      desc: 'Publish the skills you can teach.',
-      detail: 'Set 30 or 60-minute sessions, credit cost (1–5), and open weekly slots on Mentor Desk.',
+      num: '01',
+      title: 'Share Your Skills',
+      desc: 'Publish 30 or 60-minute peer sessions on Mentor Desk with open weekly slots.',
       icon: Share2,
       gradient: 'from-[#7138F5] to-[#9333EA]',
       image: HOW_IT_WORKS_IMAGES.share,
     },
     {
-      step: 'STEP 2',
-      title: 'EXCHANGE TIME CREDITS',
-      desc: 'Book sessions using your available credits.',
-      detail: 'Spend credits transparently with clash detection and automatic 2-hour refund protection.',
+      num: '02',
+      title: 'Exchange Time Credits',
+      desc: 'Book sessions for 1–5 credits with clash checks and 2-hour refund protection.',
       icon: Coins,
       gradient: 'from-[#9333EA] to-[#22D3EE]',
       image: HOW_IT_WORKS_IMAGES.exchange,
     },
     {
-      step: 'STEP 3',
-      title: 'LEARN AND GROW',
-      desc: 'Complete sessions, earn credits and learn new skills.',
-      detail: 'Mentors earn credits upon completion, learners rate sessions, and badges unlock live.',
+      num: '03',
+      title: 'Learn Something New',
+      desc: 'Complete sessions to transfer mentor credits, rate mentors, and unlock badges.',
       icon: GraduationCap,
       gradient: 'from-[#22D3EE] to-emerald-500',
       image: HOW_IT_WORKS_IMAGES.learn,
@@ -151,52 +163,47 @@ export function DashboardView({
   ];
 
   return (
-    <div className="space-y-6 animate-section-in">
-      {/* 4. Large Purple Gradient Hero Section with Photographic Workspace Blend */}
-      <section className="relative overflow-hidden rounded-3xl purple-hero-bg p-6 sm:p-8 lg:p-9 text-white shadow-xl shadow-[#7138F5]/20 border border-white/10">
-        {/* Blended background photography on large screens */}
-        <div className="absolute inset-0 pointer-events-none opacity-20 mix-blend-luminosity">
-          <SmartImage
-            src={HERO_IMAGE.src}
-            alt=""
-            eager
-            className="h-full w-full"
-            fallback={<div className="h-full w-full" />}
-          />
-        </div>
+    <div className="space-y-7 animate-section-in">
+      {/* 1. TWO-COLUMN PHOTOGRAPHIC HERO SECTION */}
+      <section className="relative overflow-hidden rounded-3xl border border-violet-200/80 dark:border-[#7138F5]/35 bg-white dark:bg-[#150F2E] p-6 sm:p-8 lg:p-10 shadow-sm">
+        {/* Soft corner glow behind photo */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#100D27]/95 via-[#241044]/85 to-[#7138F5]/65 pointer-events-none"
+          className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gradient-to-br from-[#7138F5]/15 via-[#9333EA]/12 to-[#22D3EE]/15 pointer-events-none"
         />
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-7 space-y-4">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* LEFT COLUMN: Crisp Copy, CTAs, Trust Indicators */}
+          <div className="lg:col-span-6 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3 py-1 text-xs font-semibold text-[#22D3EE]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 dark:bg-[#7138F5]/20 border border-violet-200 dark:border-[#7138F5]/40 px-3 py-1 text-xs font-bold text-[#7138F5] dark:text-[#22D3EE]">
                 <Sparkles className="h-3.5 w-3.5" />
                 Welcome back, {activeMember.name}
               </span>
-              <span className="rounded-full bg-[#100D27]/70 border border-[#C4B5FD]/30 px-3 py-1 font-mono text-[11px] font-bold text-[#C4B5FD]">
+              <span className="rounded-full bg-[#100D27] dark:bg-[#241044] px-3 py-1 font-mono text-[11px] font-bold text-[#22D3EE]">
                 Roll No: 2601040093
               </span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-4xl lg:text-[40px] font-extrabold tracking-tight leading-[1.12]">
-              Exchange Skills. Empower Each Other.
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-[#100D27] dark:text-white leading-[1.1]">
+              Exchange Skills.{' '}
+              <span className="bg-gradient-to-r from-[#7138F5] via-[#9333EA] to-[#22D3EE] bg-clip-text text-transparent">
+                Empower Each Other.
+              </span>
             </h1>
 
-            <p className="text-sm sm:text-base text-[#C4B5FD] max-w-2xl leading-relaxed">
-              Learn something new, share what you know, and grow together through the power of peer learning.
+            <p className="text-sm sm:text-base text-slate-600 dark:text-[#C4B5FD] max-w-xl leading-relaxed">
+              Learn something new, share what you know, and grow together through fair 1-on-1 peer mentoring backed by time credits.
             </p>
 
-            {/* Member Wallet Pill + CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            {/* Primary & Secondary Action Buttons */}
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => onNavigateTab('marketplace')}
-                className="inline-flex items-center gap-2 rounded-xl bg-white text-[#100D27] hover:bg-[#C4B5FD]/25 hover:text-white border border-white/20 px-5 py-2.5 text-xs sm:text-sm font-bold shadow-lg transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#9333EA] hover:from-[#5f2ce0] hover:to-[#7e22ce] px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#7138F5]/25 transition-all cursor-pointer"
               >
-                <Store className="h-4 w-4 text-[#7138F5]" />
+                <Store className="h-4 w-4 text-[#22D3EE]" />
                 <span>Explore Marketplace</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -204,73 +211,122 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={onStartDemo}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#22D3EE] to-cyan-400 hover:from-cyan-300 hover:to-[#22D3EE] text-[#100D27] px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-lg shadow-[#22D3EE]/25 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border border-violet-300 dark:border-[#7138F5]/50 bg-violet-50/70 dark:bg-[#241044] hover:border-[#7138F5] px-5 py-3 text-xs sm:text-sm font-bold text-[#241044] dark:text-[#22D3EE] transition-all cursor-pointer"
               >
-                <Compass className="h-4 w-4" />
+                <Compass className="h-4 w-4 text-[#7138F5] dark:text-[#22D3EE]" />
                 <span>Explore Demo</span>
               </button>
             </div>
+
+            {/* Trust Indicators */}
+            <div className="pt-2 flex flex-wrap items-center gap-4 border-t border-slate-100 dark:border-[#241044]">
+              <div className="flex items-center -space-x-2">
+                {state.members.slice(0, 4).map((m) => (
+                  <MentorAvatar
+                    key={m.id}
+                    member={m}
+                    sizeClass="h-8 w-8"
+                    ringClass="ring-2 ring-white dark:ring-[#150F2E]"
+                  />
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-[#C4B5FD]">
+                <span className="inline-flex items-center gap-1 font-semibold">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                  {state.members.length} Peer Mentors
+                </span>
+                <span className="inline-flex items-center gap-1 font-semibold">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#7138F5] dark:text-[#22D3EE]" />
+                  {state.offers.length} Live Offers
+                </span>
+                <span className="inline-flex items-center gap-1 font-semibold">
+                  <Coins className="h-3.5 w-3.5 text-amber-500" />
+                  100% Ledger Verified
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Right Photographic Hero Card + Member Wallet Overlay */}
-          <div className="lg:col-span-5 space-y-3">
-            <div className="relative overflow-hidden rounded-2xl border border-white/20 shadow-2xl aspect-video bg-[#241044]">
-              <SmartImage
-                src={HERO_IMAGE.src}
-                alt={HERO_IMAGE.alt}
-                eager
-                className="h-full w-full"
-                fallback={
-                  <div className="h-full w-full bg-gradient-to-br from-[#241044] to-[#7138F5] flex items-center justify-center">
-                    <Sparkles className="h-10 w-10 text-[#22D3EE]" />
-                  </div>
-                }
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#100D27]/90 via-[#100D27]/20 to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <MentorAvatar
-                    member={activeMember}
-                    sizeClass="h-9 w-9"
-                    ringClass="ring-2 ring-[#22D3EE]"
+          {/* RIGHT COLUMN: Vivid Collaboration Photo + Purple Glow + Floating Cards */}
+          <div className="lg:col-span-6">
+            <div className="relative mx-auto max-w-xl lg:max-w-none">
+              {/* Purple Glow Frame */}
+              <div className="relative rounded-3xl p-1.5 bg-gradient-to-br from-[#7138F5]/45 via-[#9333EA]/30 to-[#22D3EE]/40 shadow-[0_24px_60px_-15px_rgba(113,56,245,0.45)]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#100D27]">
+                  <SmartImage
+                    src={HERO_IMAGE.src}
+                    alt={HERO_IMAGE.alt}
+                    eager
+                    className="h-full w-full"
+                    fallback={
+                      <div className="h-full w-full bg-gradient-to-br from-[#241044] to-[#7138F5] flex items-center justify-center">
+                        <Sparkles className="h-10 w-10 text-[#22D3EE]" />
+                      </div>
+                    }
                   />
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-white truncate">{activeMember.name}</p>
-                    <p className="text-[11px] text-[#C4B5FD] truncate">
-                      {activeBookingsCount}/{MAX_ACTIVE_BOOKINGS} active sessions
-                    </p>
-                  </div>
+                  {/* Subtle edge vignette only at very bottom so photo stays bright and realistic */}
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#100D27]/70 to-transparent pointer-events-none" />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab('wallet')}
-                  className="rounded-xl bg-[#100D27]/85 border border-[#22D3EE]/40 px-3 py-1.5 text-right hover:border-[#22D3EE] transition-colors cursor-pointer shrink-0"
-                >
-                  <span className="block text-[10px] text-[#C4B5FD]">Wallet</span>
-                  <span className="font-mono text-sm font-extrabold text-[#22D3EE] tabular-nums">
-                    {activeBalance} cr
-                  </span>
-                </button>
               </div>
+
+              {/* Floating Card 1 (Top Left): Active Member & Wallet */}
+              <button
+                type="button"
+                onClick={() => onNavigateTab('wallet')}
+                className="animate-float-slow absolute -top-3 left-3 sm:-left-4 rounded-2xl border border-violet-200 dark:border-[#7138F5]/50 bg-white/95 dark:bg-[#191236]/95 px-3.5 py-2.5 shadow-xl flex items-center gap-2.5 hover:border-[#7138F5] transition-colors cursor-pointer"
+              >
+                <MentorAvatar
+                  member={activeMember}
+                  sizeClass="h-9 w-9"
+                  ringClass="ring-2 ring-[#7138F5]/40"
+                />
+                <div className="text-left">
+                  <p className="text-xs font-extrabold text-[#100D27] dark:text-white leading-tight">
+                    {activeMember.name}
+                  </p>
+                  <p className="font-mono text-[11px] font-bold text-[#7138F5] dark:text-[#22D3EE]">
+                    {activeBalance} credits available
+                  </p>
+                </div>
+              </button>
+
+              {/* Floating Card 2 (Bottom Right): Live Activity & Open Slots */}
+              <button
+                type="button"
+                onClick={() => onNavigateTab('sessions')}
+                className="absolute -bottom-3 right-3 sm:-right-3 rounded-2xl border border-cyan-300/60 dark:border-[#22D3EE]/40 bg-[#100D27]/95 px-3.5 py-2.5 text-white shadow-xl flex items-center gap-2.5 hover:border-[#22D3EE] transition-colors cursor-pointer"
+              >
+                <span className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#7138F5] to-[#22D3EE] flex items-center justify-center shrink-0">
+                  <CalendarCheck2 className="h-4 w-4 text-white" />
+                </span>
+                <div className="text-left">
+                  <p className="font-mono text-xs font-extrabold text-[#22D3EE] leading-tight">
+                    {totalOpenSlots} Open Slots Live
+                  </p>
+                  <p className="text-[11px] text-[#C4B5FD]">
+                    {activeBookingsCount}/{MAX_ACTIVE_BOOKINGS} active bookings · {impact.completedSessions} completed
+                  </p>
+                </div>
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Four Glassmorphism Impact Statistics Cards */}
+      {/* 2. FOUR IMPACT ANALYTICS CARDS */}
       <section aria-label="SkillSwap Impact Statistics" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base sm:text-lg font-extrabold text-[#100D27] dark:text-white flex items-center gap-2">
             <Activity className="h-5 w-5 text-[#7138F5] dark:text-[#22D3EE]" />
-            <span>Platform Impact Statistics</span>
+            <span>Impact Analytics</span>
           </h2>
           <span className="font-mono text-[11px] font-semibold text-[#7138F5] dark:text-[#22D3EE] bg-violet-100/80 dark:bg-[#241044] border border-violet-200 dark:border-[#7138F5]/30 px-2.5 py-1 rounded-full">
-            Live localStorage Telemetry
+            Live localStorage Data
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/90 dark:bg-[#191236]/85 p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-[#7138F5]/60 transition-all">
+          <div className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white dark:bg-[#191236] p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 dark:text-[#C4B5FD]">
                 Completed Skill Exchanges
@@ -287,7 +343,7 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/90 dark:bg-[#191236]/85 p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-[#7138F5]/60 transition-all">
+          <div className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white dark:bg-[#191236] p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 dark:text-[#C4B5FD]">
                 Completed Sessions
@@ -300,11 +356,11 @@ export function DashboardView({
               {animSessions}
             </p>
             <p className="mt-1 text-xs text-slate-500 dark:text-[#C4B5FD]/75">
-              {impact.totalCompletedMinutes} mentoring minutes taught
+              {impact.totalCompletedMinutes} mentoring mins taught
             </p>
           </div>
 
-          <div className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/90 dark:bg-[#191236]/85 p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-[#22D3EE]/60 transition-all">
+          <div className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white dark:bg-[#191236] p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 dark:text-[#C4B5FD]">
                 Active Mentors
@@ -317,11 +373,11 @@ export function DashboardView({
               {animMentors}
             </p>
             <p className="mt-1 text-xs text-slate-500 dark:text-[#C4B5FD]/75">
-              Sharing {state.offers.length} skill offers live
+              Sharing {state.offers.length} live skill offers
             </p>
           </div>
 
-          <div className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/90 dark:bg-[#191236]/85 p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-400/60 transition-all">
+          <div className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white dark:bg-[#191236] p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 dark:text-[#C4B5FD]">
                 Total Credits Exchanged
@@ -334,16 +390,102 @@ export function DashboardView({
               {animCredits} <span className="text-sm font-semibold text-[#7138F5] dark:text-[#22D3EE]">cr</span>
             </p>
             <p className="mt-1 text-xs text-slate-500 dark:text-[#C4B5FD]/75">
-              {impact.settledMentorCredits} cr earned by mentors
+              {impact.settledMentorCredits} cr settled to mentors
             </p>
           </div>
         </div>
       </section>
 
-      {/* Best Mentors in Your Area */}
+      {/* 3. TOP MENTORS LEADERBOARD — 3 PROMINENT CARDS */}
+      <section aria-label="Top Mentors Leaderboard" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#100D27] dark:text-white flex items-center gap-2">
+              <Trophy className="h-5 w-5 text-amber-500" />
+              <span>Top Mentors Leaderboard</span>
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/75">
+              Top 3 peer mentors ranked dynamically by completed sessions and credits earned
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('mentor')}
+            className="text-xs font-bold text-[#7138F5] dark:text-[#22D3EE] hover:underline cursor-pointer"
+          >
+            Open Mentor Desk →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {topMentors.map((entry, idx) => {
+            const podium = PODIUM_STYLES[idx] ?? PODIUM_STYLES[2];
+            return (
+              <div
+                key={entry.member.id}
+                className={`rounded-2xl border p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all ${podium.card}`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide ${podium.badge}`}
+                  >
+                    <Medal className="h-3.5 w-3.5" />
+                    {podium.label}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-[#C4B5FD]">
+                    <MapPin className="h-3 w-3 text-[#7138F5] dark:text-[#22D3EE]" />
+                    {entry.member.location}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3.5">
+                  <MentorAvatar
+                    member={entry.member}
+                    sizeClass="h-16 w-16"
+                    textClass="text-base"
+                    ringClass={`ring-3 ${podium.ring} shadow-md`}
+                  />
+                  <div className="min-w-0">
+                    <h3 className="font-display text-base font-extrabold text-[#100D27] dark:text-white truncate">
+                      {entry.member.name}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/80 truncate">
+                      {entry.member.role}
+                    </p>
+                    <p className="text-[11px] font-semibold text-[#7138F5] dark:text-[#22D3EE] mt-0.5">
+                      {entry.activeOffers} live offer{entry.activeOffers === 1 ? '' : 's'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3.5 border-t border-slate-200/70 dark:border-white/10 grid grid-cols-2 gap-3 text-center">
+                  <div className="rounded-xl bg-slate-50 dark:bg-[#100D27]/70 p-2.5">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Completed
+                    </span>
+                    <span className="font-mono text-base font-extrabold tabular-nums text-[#100D27] dark:text-white">
+                      {entry.completedCount}
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 p-2.5">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80">
+                      Earned
+                    </span>
+                    <span className="font-mono text-base font-extrabold tabular-nums text-emerald-600 dark:text-[#22D3EE]">
+                      +{entry.creditsEarned} cr
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* BEST MENTORS IN YOUR AREA */}
       <section
         aria-label="Best Mentors in Your Area"
-        className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/95 dark:bg-[#191236]/90 p-5 sm:p-6 shadow-sm space-y-4"
+        className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white dark:bg-[#191236] p-5 sm:p-6 shadow-sm space-y-4"
       >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
@@ -356,7 +498,7 @@ export function DashboardView({
               </span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/75">
-              Choose your city or area to discover top-rated peer mentors nearby
+              Select your city or area to find top-rated mentors near you
             </p>
           </div>
 
@@ -461,131 +603,109 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* 6. Top Mentors Leaderboard + 8. Achievement Center */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Top 3 Mentors Leaderboard */}
-        <section className="lg:col-span-5 rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/95 dark:bg-[#191236]/90 p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-base sm:text-lg font-extrabold text-[#100D27] dark:text-white flex items-center gap-2">
-                <Trophy className="h-5 w-5 text-amber-500" />
-                <span>Top Mentors Leaderboard</span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/75">
-                Ranked from completed peer mentoring sessions
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('mentor')}
-              className="text-xs font-bold text-[#7138F5] dark:text-[#22D3EE] hover:underline cursor-pointer"
-            >
-              Mentor Desk →
-            </button>
-          </div>
+      {/* 4. HOW SKILLSWAP WORKS — 3 HORIZONTAL PHOTOGRAPHIC CARDS */}
+      <section className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white dark:bg-[#191236] p-6 shadow-sm space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 dark:bg-[#241044] border border-violet-200 dark:border-[#7138F5]/30 px-3 py-1 text-xs font-bold text-[#7138F5] dark:text-[#22D3EE]">
+            <Sparkles className="h-3.5 w-3.5" />
+            How SkillSwap Works
+          </span>
+          <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#100D27] dark:text-white">
+            Three Steps to Fair Peer Learning
+          </h2>
+        </div>
 
-          <div className="space-y-3">
-            {topMentors.map((entry, idx) => {
-              const podium = PODIUM_STYLES[idx] ?? PODIUM_STYLES[2];
-              return (
-                <div
-                  key={entry.member.id}
-                  className={`rounded-2xl border p-4 transition-all hover:shadow-sm ${podium.card}`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative shrink-0">
-                        <MentorAvatar
-                          member={entry.member}
-                          sizeClass="h-12 w-12"
-                          textClass="text-sm"
-                          ringClass="ring-2 ring-white dark:ring-[#100D27] shadow-sm"
-                        />
-                        <Medal
-                          className={`h-4.5 w-4.5 absolute -bottom-1 -right-1 drop-shadow ${podium.medalColor}`}
-                        />
+        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div
+            aria-hidden="true"
+            className="hidden md:block absolute top-24 left-[18%] right-[18%] h-0.5 border-t-2 border-dashed border-[#7138F5]/40 dark:border-[#C4B5FD]/30 pointer-events-none"
+          />
+
+          {howItWorksSteps.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.num}
+                className="group relative z-10 overflow-hidden flex flex-col rounded-2xl border border-violet-100 dark:border-[#241044] bg-white dark:bg-[#100D27]/90 shadow-sm hover:-translate-y-0.5 hover:border-[#7138F5]/60 hover:shadow-md transition-all"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#241044]">
+                  <SmartImage
+                    src={item.image.src}
+                    alt={item.image.alt}
+                    className="h-full w-full"
+                    imgClassName="transition-transform duration-300 group-hover:scale-105"
+                    fallback={
+                      <div
+                        className={`h-full w-full bg-gradient-to-br ${item.gradient} flex items-center justify-center`}
+                      >
+                        <Icon className="h-10 w-10 text-white" />
                       </div>
-
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="text-sm font-extrabold text-[#100D27] dark:text-white truncate">
-                            {entry.member.name}
-                          </p>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${podium.badge}`}
-                          >
-                            {podium.label}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/75 mt-0.5">
-                          {entry.activeOffers} active offer{entry.activeOffers === 1 ? '' : 's'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <p className="font-mono text-sm font-extrabold tabular-nums text-[#100D27] dark:text-white">
-                        {entry.completedCount} completed
-                      </p>
-                      <p className="font-mono text-xs font-bold tabular-nums text-emerald-600 dark:text-[#22D3EE]">
-                        +{entry.creditsEarned} cr earned
-                      </p>
-                    </div>
+                    }
+                  />
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#100D27]/75 to-transparent pointer-events-none" />
+                  <span className="absolute top-3 left-3 h-8 w-8 rounded-full bg-[#100D27]/90 border border-[#22D3EE]/60 text-[#22D3EE] font-mono text-xs font-extrabold flex items-center justify-center shadow">
+                    {item.num}
+                  </span>
+                  <div
+                    className={`absolute bottom-3 right-3 h-9 w-9 rounded-xl bg-gradient-to-br ${item.gradient} text-white flex items-center justify-center shadow-md`}
+                  >
+                    <Icon className="h-4.5 w-4.5" />
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </section>
 
-        {/* Achievement Center */}
-        <section className="lg:col-span-7 rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/95 dark:bg-[#191236]/90 p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-base sm:text-lg font-extrabold text-[#100D27] dark:text-white flex items-center gap-2">
-                <Award className="h-5 w-5 text-[#7138F5] dark:text-[#22D3EE]" />
-                <span>Achievement Center — {activeMember.name}</span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/75">
-                Real-time badges unlocked as you complete and share skills
-              </p>
-            </div>
-            <span className="font-mono text-xs font-bold rounded-xl bg-violet-100 dark:bg-[#7138F5]/25 border border-violet-200 dark:border-[#7138F5]/40 px-3 py-1 text-[#7138F5] dark:text-[#22D3EE]">
-              {unlockedCount} / {achievements.length} Unlocked
-            </span>
-          </div>
+                <div className="p-5 flex-1">
+                  <h3 className="font-display text-base font-extrabold text-[#100D27] dark:text-white">
+                    {item.num} — {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-[#C4B5FD]/80 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {achievements.map((badge) => {
-              const Icon = BADGE_ICONS[badge.id];
-              return (
-                <div
-                  key={badge.id}
-                  className={`rounded-2xl border p-4 transition-all ${
-                    badge.unlocked
-                      ? 'border-emerald-300/80 dark:border-emerald-400/35 bg-gradient-to-br from-emerald-50/80 via-white to-cyan-50/40 dark:from-emerald-500/10 dark:via-[#191236] dark:to-[#100D27] shadow-xs'
-                      : 'border-slate-200 dark:border-[#241044] bg-slate-50/70 dark:bg-[#100D27]/60 opacity-85'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`h-10 w-10 shrink-0 rounded-xl flex items-center justify-center transition-transform ${
-                          badge.unlocked
-                            ? 'bg-gradient-to-br from-[#7138F5] to-[#22D3EE] text-white shadow-md shadow-[#7138F5]/25 scale-105'
-                            : 'bg-slate-200 dark:bg-[#241044] text-slate-500 dark:text-[#C4B5FD]/60'
-                        }`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-[#100D27] dark:text-white truncate">
-                          {badge.title}
-                        </h3>
-                        <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-[#C4B5FD]/75">
-                          {badge.progressLabel}
-                        </span>
-                      </div>
+      {/* 5. ACHIEVEMENT GALLERY — 4-COLUMN GRID */}
+      <section className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white dark:bg-[#191236] p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-base sm:text-lg font-extrabold text-[#100D27] dark:text-white flex items-center gap-2">
+              <Award className="h-5 w-5 text-[#7138F5] dark:text-[#22D3EE]" />
+              <span>Achievements — {activeMember.name}</span>
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/75">
+              Unlocks automatically when real session, offer, and ranking conditions are met
+            </p>
+          </div>
+          <span className="font-mono text-xs font-bold rounded-xl bg-violet-100 dark:bg-[#7138F5]/25 border border-violet-200 dark:border-[#7138F5]/40 px-3 py-1 text-[#7138F5] dark:text-[#22D3EE]">
+            {unlockedCount} / {achievements.length} Unlocked
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {achievements.map((badge) => {
+            const Icon = BADGE_ICONS[badge.id];
+            return (
+              <div
+                key={badge.id}
+                className={`rounded-2xl border p-4 flex flex-col justify-between transition-all ${
+                  badge.unlocked
+                    ? 'border-emerald-300/80 dark:border-emerald-400/35 bg-gradient-to-br from-emerald-50/80 via-white to-cyan-50/40 dark:from-emerald-500/10 dark:via-[#191236] dark:to-[#100D27] shadow-xs'
+                    : 'border-slate-200 dark:border-[#241044] bg-slate-50/70 dark:bg-[#100D27]/60 opacity-85'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div
+                      className={`relative h-11 w-11 rounded-2xl flex items-center justify-center ${
+                        badge.unlocked
+                          ? 'bg-gradient-to-br from-[#7138F5] via-[#9333EA] to-[#22D3EE] text-white shadow-md shadow-[#7138F5]/25'
+                          : 'bg-slate-200 dark:bg-[#241044] text-slate-500 dark:text-[#C4B5FD]/60'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" />
                     </div>
 
                     <span
@@ -600,12 +720,20 @@ export function DashboardView({
                     </span>
                   </div>
 
-                  <p className="mt-2.5 text-xs text-slate-600 dark:text-[#C4B5FD]/80 leading-relaxed">
+                  <h3 className="text-sm font-extrabold text-[#100D27] dark:text-white">
+                    {badge.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-[#C4B5FD]/80 leading-relaxed">
                     {badge.description}
                   </p>
+                </div>
 
-                  {/* Progress Indicator */}
-                  <div className="mt-3 h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#241044] overflow-hidden">
+                <div className="mt-3 pt-2">
+                  <div className="flex items-center justify-between font-mono text-[11px] font-semibold text-slate-500 dark:text-[#C4B5FD]/75 mb-1.5">
+                    <span>Progress</span>
+                    <span>{badge.progressLabel}</span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#241044] overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         badge.unlocked
@@ -616,86 +744,14 @@ export function DashboardView({
                     />
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      </div>
-
-      {/* 7. How SkillSwap Works — Three-Step Section */}
-      <section className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/95 dark:bg-[#191236]/90 p-6 shadow-sm space-y-6">
-        <div className="text-center max-w-2xl mx-auto space-y-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 dark:bg-[#241044] border border-violet-200 dark:border-[#7138F5]/30 px-3 py-1 text-xs font-bold text-[#7138F5] dark:text-[#22D3EE]">
-            <Sparkles className="h-3.5 w-3.5" />
-            How SkillSwap Works
-          </span>
-          <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#100D27] dark:text-white">
-            Three Simple Steps to Peer Learning
-          </h2>
-        </div>
-
-        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* Desktop Connecting Line */}
-          <div
-            aria-hidden="true"
-            className="hidden md:block absolute top-12 left-[18%] right-[18%] h-0.5 border-t-2 border-dashed border-[#7138F5]/40 dark:border-[#C4B5FD]/30 pointer-events-none"
-          />
-
-          {howItWorksSteps.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.step}
-                className="relative z-10 overflow-hidden flex flex-col rounded-2xl border border-violet-100 dark:border-[#241044] bg-white dark:bg-[#100D27]/85 shadow-sm hover:-translate-y-0.5 hover:border-[#7138F5]/60 hover:shadow-md transition-all"
-              >
-                <div className="relative aspect-video w-full overflow-hidden bg-[#241044]">
-                  <SmartImage
-                    src={item.image.src}
-                    alt={item.image.alt}
-                    className="h-full w-full transition-transform duration-300 hover:scale-105"
-                    fallback={
-                      <div
-                        className={`h-full w-full bg-gradient-to-br ${item.gradient} flex items-center justify-center`}
-                      >
-                        <Icon className="h-10 w-10 text-white" />
-                      </div>
-                    }
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#100D27]/80 via-[#100D27]/15 to-transparent" />
-                  <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <span className="h-7 w-7 rounded-full bg-[#100D27]/90 border border-[#22D3EE]/50 text-[#22D3EE] font-mono text-xs font-extrabold flex items-center justify-center shadow">
-                      {index + 1}
-                    </span>
-                    <span className="rounded-full bg-[#100D27]/80 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-white">
-                      {item.step}
-                    </span>
-                  </div>
-                  <div
-                    className={`absolute bottom-3 right-3 h-9 w-9 rounded-xl bg-gradient-to-br ${item.gradient} text-white flex items-center justify-center shadow-md`}
-                  >
-                    <Icon className="h-4.5 w-4.5" />
-                  </div>
-                </div>
-
-                <div className="p-5 text-center flex-1 flex flex-col justify-center">
-                  <h3 className="font-display text-sm sm:text-base font-extrabold text-[#100D27] dark:text-white">
-                    {item.step}: {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs font-semibold text-[#7138F5] dark:text-[#22D3EE]">
-                    {item.desc}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-[#C4B5FD]/75 leading-relaxed">
-                    {item.detail}
-                  </p>
-                </div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* 9. Learning Activity Section */}
-      <section className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/95 dark:bg-[#191236]/90 p-5 sm:p-6 shadow-sm space-y-5">
+      {/* LEARNING ACTIVITY SECTION */}
+      <section className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white dark:bg-[#191236] p-5 sm:p-6 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="font-display text-base sm:text-lg font-extrabold text-[#100D27] dark:text-white flex items-center gap-2">
@@ -703,7 +759,7 @@ export function DashboardView({
               <span>Learning &amp; Mentor Activity</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/75">
-              Real-time feed of bookings, completed sessions, credits spent, and mentor earnings
+              Real-time feed from persisted bookings and wallet ledger records
             </p>
           </div>
 
@@ -712,7 +768,7 @@ export function DashboardView({
               Completed: {activity.recentCompletedCount}
             </span>
             <span className="rounded-xl bg-violet-50 dark:bg-[#7138F5]/20 border border-violet-200 dark:border-[#7138F5]/35 px-3 py-1.5 font-mono font-bold text-[#7138F5] dark:text-[#C4B5FD]">
-              Active Bookings: {activity.recentBookingsCount}
+              Active: {activity.recentBookingsCount}
             </span>
             <span className="rounded-xl bg-cyan-50 dark:bg-[#22D3EE]/15 border border-cyan-200 dark:border-[#22D3EE]/30 px-3 py-1.5 font-mono font-bold text-cyan-800 dark:text-[#22D3EE]">
               Earned: +{activity.creditsEarnedTotal} cr
@@ -791,7 +847,7 @@ export function DashboardView({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-[#241044] text-xs">
           <span className="text-slate-500 dark:text-[#C4B5FD]/75">
-            Project Evaluation Roll No:{' '}
+            Evaluation Roll No:{' '}
             <strong className="font-mono text-[#100D27] dark:text-white">2601040093</strong>
           </span>
           <div className="flex items-center gap-3">
