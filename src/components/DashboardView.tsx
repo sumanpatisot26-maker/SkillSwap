@@ -546,12 +546,12 @@ export function DashboardView({
                       ringClass="ring-2 ring-violet-200 dark:ring-[#7138F5]/40"
                     />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-sm font-extrabold text-[#100D27] dark:text-white truncate">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-sm font-extrabold text-[#100D27] dark:text-white">
                           {match.member.name}
                         </p>
                         {idx === 0 && (
-                          <span className="rounded-md bg-amber-100 dark:bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300">
+                          <span className="rounded-md bg-amber-100 dark:bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300 shrink-0">
                             #1 Area Pick
                           </span>
                         )}

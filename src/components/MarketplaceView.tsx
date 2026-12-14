@@ -390,7 +390,7 @@ export function MarketplaceView({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {filteredOffers.map((offer) => {
+          {filteredOffers.map((offer, index) => {
             const mentor = mentorMap.get(offer.mentorId);
             const openSlots = getOpenFutureSlotsCount(offer, state.bookings, now);
             const isFullyBooked = openSlots === 0;
@@ -413,6 +413,7 @@ export function MarketplaceView({
                   <SmartImage
                     src={thumb.src}
                     alt={`${offer.title} — ${thumb.alt}`}
+                    eager={index < 6}
                     className="h-full w-full"
                     imgClassName="transition-transform duration-300 group-hover:scale-105"
                     fallback={

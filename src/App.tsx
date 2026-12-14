@@ -332,7 +332,7 @@ export function App() {
                   Reset Demo Data?
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/80 mt-1 leading-relaxed">
-                  Clears localStorage changes and restores the 5 demo members, 14 skill offers, and pre-seeded bookings with fresh timestamps relative to now.
+                  Clears localStorage changes and restores the 11 demo members, 20 skill offers, and pre-seeded bookings with fresh timestamps relative to now.
                 </p>
               </div>
             </div>
