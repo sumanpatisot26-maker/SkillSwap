@@ -69,6 +69,7 @@ export function MentorDeskView({
   const [slotTimes, setSlotTimes] = useState<number[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const [showAllMentors, setShowAllMentors] = useState(false);
 
   const now = Date.now();
 
@@ -334,7 +335,7 @@ export function MentorDeskView({
                   type="datetime-local"
                   value={slotInput}
                   onChange={(e) => setSlotInput(e.target.value)}
-                  className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className="min-w-0 w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -563,7 +564,7 @@ export function MentorDeskView({
             </div>
 
             <div className="space-y-2">
-              {leaderboard.map((row, idx) => (
+              {(showAllMentors ? leaderboard : leaderboard.slice(0, 6)).map((row, idx) => (
                 <div
                   key={row.member.id}
                   className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs ${
@@ -602,6 +603,17 @@ export function MentorDeskView({
                 </div>
               ))}
             </div>
+            {leaderboard.length > 6 && (
+              <button
+                type="button"
+                onClick={() => setShowAllMentors((prev) => !prev)}
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 py-2 text-xs font-bold text-indigo-600 dark:text-indigo-300 transition-colors cursor-pointer"
+              >
+                {showAllMentors
+                  ? 'Show Top 6 Mentors'
+                  : `Show All ${leaderboard.length} Mentors`}
+              </button>
+            )}
           </section>
         </div>
       </div>

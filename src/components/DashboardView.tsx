@@ -166,19 +166,19 @@ export function DashboardView({
   return (
     <div className="space-y-7 animate-section-in">
       {/* 1. TWO-COLUMN PHOTOGRAPHIC HERO SECTION */}
-      <section className="relative overflow-hidden rounded-3xl border border-violet-200/80 dark:border-[#7138F5]/35 bg-white dark:bg-[#150F2E] p-6 sm:p-8 lg:p-10 shadow-sm">
+      <section className="relative overflow-hidden rounded-3xl border border-violet-200/80 dark:border-[#7138F5]/35 bg-white dark:bg-[#150F2E] p-4 sm:p-8 lg:p-10 shadow-sm">
         {/* Soft corner glow behind photo */}
         <div
           aria-hidden="true"
           className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gradient-to-br from-[#7138F5]/15 via-[#9333EA]/12 to-[#22D3EE]/15 pointer-events-none"
         />
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
           {/* LEFT COLUMN: Crisp Copy, CTAs, Trust Indicators */}
-          <div className="lg:col-span-6 space-y-5">
+          <div className="lg:col-span-6 min-w-0 space-y-4 sm:space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 dark:bg-[#7138F5]/20 border border-violet-200 dark:border-[#7138F5]/40 px-3 py-1 text-xs font-bold text-[#7138F5] dark:text-[#22D3EE]">
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
                 Welcome back, {activeMember.name}
               </span>
               <span className="rounded-full bg-[#100D27] dark:bg-[#241044] px-3 py-1 font-mono text-[11px] font-bold text-[#22D3EE]">
@@ -186,7 +186,7 @@ export function DashboardView({
               </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-[#100D27] dark:text-white leading-[1.1]">
+            <h1 className="font-display text-[26px] sm:text-4xl lg:text-[42px] xl:text-[44px] font-extrabold tracking-tight text-[#100D27] dark:text-white leading-[1.12] break-words">
               Exchange Skills.{' '}
               <span className="bg-gradient-to-r from-[#7138F5] via-[#9333EA] to-[#22D3EE] bg-clip-text text-transparent">
                 Empower Each Other.
@@ -249,15 +249,15 @@ export function DashboardView({
           </div>
 
           {/* RIGHT COLUMN: Multi-Image Hero Carousel + Purple Glow + Floating Cards */}
-          <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-xl lg:max-w-none pb-4 sm:pb-0">
+          <div className="lg:col-span-6 min-w-0">
+            <div className="relative mx-auto max-w-xl lg:max-w-none">
               <HeroCarousel />
 
-              {/* Floating Card 1 (Top Left): Active Member & Wallet */}
+              {/* Floating Card 1 (Top Left, sm+ overlay): Active Member & Wallet */}
               <button
                 type="button"
                 onClick={() => onNavigateTab('wallet')}
-                className="animate-float-slow absolute -top-3 left-3 sm:-left-4 z-20 rounded-2xl border border-violet-200 dark:border-[#7138F5]/50 bg-white/95 dark:bg-[#191236]/95 px-3.5 py-2.5 shadow-xl flex items-center gap-2.5 hover:border-[#7138F5] transition-colors cursor-pointer"
+                className="hidden sm:flex animate-float-slow absolute top-3 left-3 z-20 rounded-2xl border border-violet-200 dark:border-[#7138F5]/50 bg-white/95 dark:bg-[#191236]/95 px-3.5 py-2.5 shadow-xl items-center gap-2.5 hover:border-[#7138F5] transition-colors cursor-pointer"
               >
                 <MentorAvatar
                   member={activeMember}
@@ -274,11 +274,11 @@ export function DashboardView({
                 </div>
               </button>
 
-              {/* Floating Card 2 (Bottom Right): Live Activity & Open Slots */}
+              {/* Floating Card 2 (Bottom Right, sm+ overlay): Live Activity & Open Slots */}
               <button
                 type="button"
                 onClick={() => onNavigateTab('sessions')}
-                className="absolute -bottom-3 right-3 sm:-right-3 z-20 rounded-2xl border border-cyan-300/60 dark:border-[#22D3EE]/40 bg-[#100D27]/95 px-3.5 py-2.5 text-white shadow-xl flex items-center gap-2.5 hover:border-[#22D3EE] transition-colors cursor-pointer"
+                className="hidden sm:flex absolute bottom-3 right-3 z-20 rounded-2xl border border-cyan-300/60 dark:border-[#22D3EE]/40 bg-[#100D27]/95 px-3.5 py-2.5 text-white shadow-xl items-center gap-2.5 hover:border-[#22D3EE] transition-colors cursor-pointer"
               >
                 <span className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#7138F5] to-[#22D3EE] flex items-center justify-center shrink-0">
                   <CalendarCheck2 className="h-4 w-4 text-white" />
@@ -292,6 +292,46 @@ export function DashboardView({
                   </p>
                 </div>
               </button>
+
+              {/* Mobile-only compact quick-status cards below carousel so image stays unobstructed */}
+              <div className="grid grid-cols-2 gap-2.5 mt-3 sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('wallet')}
+                  className="rounded-xl border border-violet-200 dark:border-[#7138F5]/50 bg-white/95 dark:bg-[#191236]/95 p-2.5 shadow-sm flex items-center gap-2 min-w-0 cursor-pointer"
+                >
+                  <MentorAvatar
+                    member={activeMember}
+                    sizeClass="h-8 w-8"
+                    ringClass="ring-2 ring-[#7138F5]/40"
+                  />
+                  <div className="text-left min-w-0">
+                    <p className="text-[11px] font-extrabold text-[#100D27] dark:text-white leading-tight truncate">
+                      {activeMember.name}
+                    </p>
+                    <p className="font-mono text-[10px] font-bold text-[#7138F5] dark:text-[#22D3EE] truncate">
+                      {activeBalance} credits
+                    </p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('sessions')}
+                  className="rounded-xl border border-cyan-300/60 dark:border-[#22D3EE]/40 bg-[#100D27]/95 p-2.5 text-white shadow-sm flex items-center gap-2 min-w-0 cursor-pointer"
+                >
+                  <span className="h-7 w-7 rounded-lg bg-gradient-to-br from-[#7138F5] to-[#22D3EE] flex items-center justify-center shrink-0">
+                    <CalendarCheck2 className="h-3.5 w-3.5 text-white" />
+                  </span>
+                  <div className="text-left min-w-0">
+                    <p className="font-mono text-[11px] font-extrabold text-[#22D3EE] leading-tight truncate">
+                      {totalOpenSlots} Open Slots
+                    </p>
+                    <p className="text-[10px] text-[#C4B5FD] truncate">
+                      {activeBookingsCount}/{MAX_ACTIVE_BOOKINGS} active
+                    </p>
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -515,7 +555,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {regionalMentors.map((match, idx) => (
             <div
               key={match.member.id}

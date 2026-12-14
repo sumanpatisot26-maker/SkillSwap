@@ -32,7 +32,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-[#100D27]/90 border-b border-violet-200/80 dark:border-[#241044]">
-      <div className="px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-3 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         {/* Left: Mobile Sidebar Toggle + Logo + Roll No */}
         <div className="flex items-center gap-2.5 min-w-0">
           <button
@@ -54,7 +54,7 @@ export function Header({
             </span>
             <span
               data-testid="roll-number-badge"
-              className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#100D27] to-[#241044] dark:from-[#7138F5]/25 dark:to-[#9333EA]/25 border border-[#7138F5]/40 px-2.5 py-1 font-mono text-[11px] font-bold tracking-tight text-[#22D3EE] shadow-xs"
+              className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#100D27] to-[#241044] dark:from-[#7138F5]/25 dark:to-[#9333EA]/25 border border-[#7138F5]/40 px-2 sm:px-2.5 py-1 font-mono text-[10px] sm:text-[11px] font-bold tracking-tight text-[#22D3EE] shadow-xs whitespace-nowrap"
             >
               Roll No: 2601040093
             </span>
@@ -91,7 +91,7 @@ export function Header({
           </div>
 
           {/* Active Demo Member Selector */}
-          <div className="relative flex items-center gap-2 rounded-xl border border-violet-200 dark:border-[#241044] bg-white dark:bg-[#191236] pl-2 pr-2.5 py-1.5 shadow-xs flex-1 sm:flex-initial min-w-0 hover:border-[#7138F5]/60 transition-colors">
+          <div className="relative flex items-center gap-2 rounded-xl border border-violet-200 dark:border-[#241044] bg-white dark:bg-[#191236] pl-2 pr-2.5 py-1.5 shadow-xs flex-1 sm:flex-initial min-w-0 max-w-full hover:border-[#7138F5]/60 transition-colors">
             <MentorAvatar
               member={activeMember}
               sizeClass="h-6 w-6"
@@ -135,7 +135,7 @@ export function Header({
             <button
               type="button"
               onClick={onToggleDemo}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 demoOpen
                   ? 'bg-[#22D3EE] text-[#100D27] shadow-sm'
                   : 'bg-gradient-to-r from-[#7138F5] to-[#9333EA] hover:from-[#5f2ce0] hover:to-[#7e22ce] text-white shadow-sm shadow-[#7138F5]/25'

@@ -180,7 +180,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F5F3FF] dark:bg-[#100D27] text-[#100D27] dark:text-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex bg-[#F5F3FF] dark:bg-[#100D27] text-[#100D27] dark:text-white">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}

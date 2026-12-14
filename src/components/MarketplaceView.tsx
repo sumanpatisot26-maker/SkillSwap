@@ -257,8 +257,8 @@ export function MarketplaceView({
 
       {/* Search, Location, Category, Difficulty & Sort Toolbar */}
       <section className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/95 dark:bg-[#191236]/90 p-3.5 sm:p-4 shadow-sm space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div className="md:col-span-4 relative">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          <div className="sm:col-span-2 lg:col-span-4 relative min-w-0">
             <label htmlFor="marketplace-search" className="sr-only">
               Search by skill title or mentor name
             </label>
@@ -273,7 +273,7 @@ export function MarketplaceView({
             />
           </div>
 
-          <div className="md:col-span-2 relative">
+          <div className="lg:col-span-2 relative min-w-0">
             <label htmlFor="location-filter" className="sr-only">
               Filter by location
             </label>
@@ -293,7 +293,7 @@ export function MarketplaceView({
             </select>
           </div>
 
-          <div className="md:col-span-2 relative">
+          <div className="lg:col-span-2 relative min-w-0">
             <label htmlFor="category-filter" className="sr-only">
               Filter by category
             </label>
@@ -313,7 +313,7 @@ export function MarketplaceView({
             </select>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2 min-w-0">
             <label htmlFor="level-filter" className="sr-only">
               Filter by difficulty level
             </label>
@@ -332,7 +332,7 @@ export function MarketplaceView({
             </select>
           </div>
 
-          <div className="md:col-span-2 relative">
+          <div className="lg:col-span-2 relative min-w-0">
             <label htmlFor="sort-offers" className="sr-only">
               Sort offers
             </label>

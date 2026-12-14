@@ -77,7 +77,7 @@ export function HeroCarousel() {
 
         {/* Bottom Caption + Dot Indicators */}
         <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-3">
-          <div className="min-w-0 pr-24 sm:pr-36">
+          <div className="min-w-0 sm:max-w-[54%] pr-12 sm:pr-4">
             <span className="inline-block rounded-md bg-[#7138F5]/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white mb-1">
               {current.tag}
             </span>
