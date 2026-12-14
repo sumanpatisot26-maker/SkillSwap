@@ -152,20 +152,20 @@ export function MarketplaceView({
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] px-5 py-4 sm:px-6 sm:py-5 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-400/25 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                 <Sparkles className="h-3 w-3" />
-                Peer Skill Exchange
+                Teach an hour. Learn an hour.
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                Signed in as <strong className="text-slate-800 dark:text-slate-200">{activeMember.name}</strong>
+                {activeMember.role}
               </span>
             </div>
             <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Teach an hour. Learn an hour.
+              Welcome back, {activeMember.name}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Book 1-on-1 peer mentoring sessions with time credits — every credit tracked cleanly in your ledger.
+              {activeMember.bio}
             </p>
           </div>
 
