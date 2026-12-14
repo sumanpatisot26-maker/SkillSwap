@@ -134,12 +134,12 @@ export function DemoWalkthrough({
   return (
     <aside
       aria-label="Interactive Demo Walkthrough"
-      className="animate-toast-in fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-[430px] z-40 rounded-2xl border border-[#7138F5]/50 bg-white/95 dark:bg-[#191236]/95 shadow-2xl shadow-[#7138F5]/20 overflow-hidden"
+      className="animate-toast-in fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-[430px] z-40 rounded-2xl border border-[#FFBF45]/55 dark:border-[#7138F5]/50 bg-[#EFE9FC]/96 dark:bg-[#191236]/95 shadow-2xl shadow-[#1B0D36]/30 dark:shadow-[#7138F5]/20 overflow-hidden"
     >
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#100D27] via-[#241044] to-[#7138F5] px-4 py-3 text-white flex items-center justify-between gap-2">
+      <div className="bg-gradient-to-r from-[#1B0D36] via-[#2C1654] to-[#4A2585] dark:from-[#100D27] dark:via-[#241044] dark:to-[#7138F5] px-4 py-3 text-white flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Compass className="h-4 w-4 text-[#22D3EE] shrink-0" />
+          <Compass className="h-4 w-4 text-[#FFBF45] dark:text-[#22D3EE] shrink-0" />
           <span className="font-display text-xs sm:text-sm font-bold truncate">
             Explore Demo Walkthrough ({stepIndex + 1}/{DEMO_STEPS.length})
           </span>

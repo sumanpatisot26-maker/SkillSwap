@@ -27,15 +27,15 @@ interface MySessionsViewProps {
 }
 
 const STATUS_BADGES: Record<BookingStatus, string> = {
-  Booked: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25',
-  Completed: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25',
-  Cancelled: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/25',
+  Booked: 'bg-[#FFBF45]/20 text-[#FFBF45] border-[#FFBF45]/50 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25',
+  Completed: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25',
+  Cancelled: 'bg-rose-500/20 text-rose-200 border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/25',
 };
 
 const LEFT_STRIP: Record<BookingStatus, string> = {
-  Booked: 'border-l-4 border-l-indigo-600',
-  Completed: 'border-l-4 border-l-emerald-600',
-  Cancelled: 'border-l-4 border-l-rose-500',
+  Booked: 'border-l-4 border-l-[#FFBF45] dark:border-l-indigo-600',
+  Completed: 'border-l-4 border-l-emerald-400 dark:border-l-emerald-600',
+  Cancelled: 'border-l-4 border-l-rose-400 dark:border-l-rose-500',
 };
 
 export function MySessionsView({
@@ -70,24 +70,24 @@ export function MySessionsView({
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-[#C4B5FD] dark:border-slate-800 bg-[#EDE5FC]/95 dark:bg-[#111827] p-5 shadow-md">
         <div>
-          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <CalendarCheck2 className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-[#1F0F3D] dark:text-white flex items-center gap-2.5">
+            <CalendarCheck2 className="h-6 w-6 text-[#7138F5] dark:text-indigo-400" />
             <span>My Learning Sessions</span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#4B3278] dark:text-slate-400 mt-1">
             Manage booked sessions, view live 2-hour refund eligibility, and rate completed sessions once.
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-500/25 px-3.5 py-2 font-mono text-xs font-bold tabular-nums text-indigo-700 dark:text-indigo-300 shrink-0">
+        <span className="inline-flex items-center gap-2 rounded-xl bg-[#28154C] dark:bg-indigo-500/15 border border-[#FFBF45]/50 dark:border-indigo-500/25 px-3.5 py-2 font-mono text-xs font-bold tabular-nums text-[#FFBF45] dark:text-indigo-300 shrink-0">
           Active Limit: {activeCount} / {MAX_ACTIVE_BOOKINGS}
         </span>
       </div>
 
       {/* Filter Segmented Control */}
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-900 p-1">
+      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#C4B5FD] dark:border-slate-800 bg-[#EDE5FC]/95 dark:bg-slate-900 p-1 shadow-sm">
         {(['All', 'Booked', 'Completed', 'Cancelled'] as const).map((status) => {
           const count =
             status === 'All'
@@ -101,8 +101,8 @@ export function MySessionsView({
               onClick={() => setFilterStatus(status)}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#28154C] text-[#FFBF45] dark:bg-slate-800 dark:text-white shadow-xs'
+                  : 'text-[#3B2563] dark:text-slate-400 hover:text-[#1F0F3D] dark:hover:text-white'
               }`}
             >
               {status} <span className="font-mono opacity-80">({count})</span>
@@ -113,18 +113,18 @@ export function MySessionsView({
 
       {/* Sessions Ticket List */}
       {filteredBookings.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111827] p-12 text-center space-y-3">
-          <CalendarCheck2 className="h-9 w-9 text-slate-400 mx-auto" />
-          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-dashed border-[#FFBF45]/60 dark:border-slate-700 bg-[#271549]/92 dark:bg-[#111827] p-12 text-center space-y-3 text-white">
+          <CalendarCheck2 className="h-9 w-9 text-[#FFBF45] dark:text-slate-400 mx-auto" />
+          <h2 className="font-display text-base font-bold text-white">
             No {filterStatus === 'All' ? '' : `${filterStatus.toLowerCase()} `}sessions found
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-[#E5DAFF] dark:text-slate-400 max-w-md mx-auto">
             Explore the Skill Marketplace to book a session using your time credits.
           </p>
           <button
             type="button"
             onClick={onGoToMarketplace}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] dark:bg-none dark:bg-indigo-600 dark:hover:bg-indigo-700 px-4 py-2 text-xs font-extrabold dark:text-white transition-colors cursor-pointer"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>Browse Marketplace</span>
@@ -140,13 +140,13 @@ export function MySessionsView({
             return (
               <article
                 key={booking.id}
-                className={`rounded-2xl border border-slate-200 dark:border-slate-800 ${LEFT_STRIP[booking.status]} bg-white dark:bg-[#111827] p-5 shadow-xs transition-shadow hover:shadow-sm`}
+                className={`rounded-2xl border border-[#C4B5FD]/35 dark:border-slate-800 ${LEFT_STRIP[booking.status]} bg-[#271549]/94 dark:bg-[#111827] p-5 shadow-md transition-shadow hover:shadow-lg text-white`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   {/* Ticket Details */}
                   <div className="space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold rounded-md bg-slate-900 dark:bg-slate-800 text-white px-2.5 py-0.5">
+                      <span className="font-mono text-xs font-bold rounded-md bg-[#1A0D33] dark:bg-slate-800 border border-[#FFBF45]/45 dark:border-transparent text-[#FFBF45] dark:text-white px-2.5 py-0.5">
                         {booking.id}
                       </span>
                       <span
@@ -154,15 +154,15 @@ export function MySessionsView({
                       >
                         {booking.status}
                       </span>
-                      <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-semibold text-[#E5DAFF] dark:text-slate-300 bg-white/10 dark:bg-slate-800 px-2 py-0.5 rounded-md">
                         {booking.category}
                       </span>
                       {booking.status === 'Booked' && (
                         <span
                           className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold ${
                             isFullRefund
-                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                              : 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                              ? 'bg-emerald-500/20 text-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300'
+                              : 'bg-[#FFBF45]/20 text-[#FFBF45] dark:bg-amber-500/15 dark:text-amber-300'
                           }`}
                         >
                           {isFullRefund ? '>2h: 100% refund' : '<2h: 50% refund'}
@@ -170,24 +170,24 @@ export function MySessionsView({
                       )}
                     </div>
 
-                    <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    <h3 className="font-display text-base sm:text-lg font-bold text-white">
                       {booking.skillTitle}
                     </h3>
 
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#E5DAFF]/85 dark:text-slate-400">
                       <span className="inline-flex items-center gap-1.5">
-                        <User className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                        Mentor: <strong className="text-slate-900 dark:text-slate-200">{mentor?.name ?? 'Mentor'}</strong>
+                        <User className="h-3.5 w-3.5 text-[#FFBF45] dark:text-indigo-400" />
+                        Mentor: <strong className="text-white dark:text-slate-200">{mentor?.name ?? 'Mentor'}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                        <Clock className="h-3.5 w-3.5 text-[#FFBF45] dark:text-indigo-400" />
                         <span>{formatDateTimeRange(booking.startTime, booking.endTime)}</span>
-                        <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        <span className="font-mono text-[11px] font-semibold text-[#C4B5FD] dark:text-slate-400">
                           ({formatRelativeTime(booking.startTime, now)})
                         </span>
                       </span>
-                      <span className="inline-flex items-center gap-1.5 font-mono font-bold text-slate-900 dark:text-white">
-                        <Coins className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                      <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#FFBF45] dark:text-white">
+                        <Coins className="h-3.5 w-3.5 text-[#FFBF45] dark:text-indigo-400" />
                         {booking.creditCost} cr
                       </span>
                     </div>
@@ -200,30 +200,30 @@ export function MySessionsView({
                         <button
                           type="button"
                           onClick={() => setConfirmCancelId(booking.id)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/35 hover:bg-rose-100 dark:hover:bg-rose-900/50 px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition-colors cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/50 dark:border-rose-800/70 bg-rose-500/20 dark:bg-rose-950/35 hover:bg-rose-500/35 dark:hover:bg-rose-900/50 px-4 py-2 text-xs font-bold text-rose-200 dark:text-rose-300 transition-colors cursor-pointer"
                         >
                           <XCircle className="h-4 w-4" />
                           <span>Cancel Session</span>
                         </button>
-                        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                          Refund preview: <strong className="text-slate-800 dark:text-slate-200">+{refundAmount} cr</strong>
+                        <span className="font-mono text-[11px] text-[#E5DAFF]/80 dark:text-slate-400">
+                          Refund preview: <strong className="text-[#FFBF45] dark:text-slate-200">+{refundAmount} cr</strong>
                         </span>
                       </div>
                     )}
 
                     {booking.status === 'Cancelled' && (
-                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300">
+                      <div className="rounded-xl border border-white/15 dark:border-slate-800 bg-[#1A0D33]/80 dark:bg-slate-900/60 px-3.5 py-2 text-xs text-[#E5DAFF] dark:text-slate-300">
                         Cancelled · Refunded{' '}
-                        <strong className="font-mono text-sky-700 dark:text-sky-300">
+                        <strong className="font-mono text-[#FFBF45] dark:text-sky-300">
                           +{booking.refundAmount ?? 0} cr
                         </strong>
                       </div>
                     )}
 
                     {booking.status === 'Completed' && (
-                      <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/70 dark:bg-emerald-950/25 p-3">
+                      <div className="rounded-xl border border-[#FFBF45]/45 dark:border-emerald-800/50 bg-[#1E0F3B]/90 dark:bg-emerald-950/25 p-3">
                         {booking.rating !== undefined ? (
-                          <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                          <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
                             <CheckCircle2 className="h-4 w-4" />
                             <span>Already rated ({booking.rating}/5)</span>
                             <div className="flex items-center gap-0.5 ml-1">
@@ -232,8 +232,8 @@ export function MySessionsView({
                                   key={star}
                                   className={`h-3.5 w-3.5 ${
                                     star <= (booking.rating ?? 0)
-                                      ? 'fill-amber-500 text-amber-500'
-                                      : 'text-slate-300 dark:text-slate-600'
+                                      ? 'fill-[#FFBF45] text-[#FFBF45] dark:fill-amber-500 dark:text-amber-500'
+                                      : 'text-white/25 dark:text-slate-600'
                                   }`}
                                 />
                               ))}
@@ -241,7 +241,7 @@ export function MySessionsView({
                           </div>
                         ) : (
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="text-xs font-bold text-slate-900 dark:text-white">
+                            <span className="text-xs font-bold text-white">
                               Rate Session:
                             </span>
                             <div className="flex items-center gap-1" role="group" aria-label="Star rating">
@@ -258,8 +258,8 @@ export function MySessionsView({
                                   <Star
                                     className={`h-5 w-5 transition-colors ${
                                       star <= selectedDraft
-                                        ? 'fill-amber-500 text-amber-500'
-                                        : 'text-slate-300 dark:text-slate-600 hover:text-amber-300'
+                                        ? 'fill-[#FFBF45] text-[#FFBF45] dark:fill-amber-500 dark:text-amber-500'
+                                        : 'text-white/30 dark:text-slate-600 hover:text-[#FFBF45]/70'
                                     }`}
                                   />
                                 </button>
@@ -268,7 +268,7 @@ export function MySessionsView({
                             <button
                               type="button"
                               onClick={() => onRateBooking(booking.id, selectedDraft)}
-                              className="rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white transition-colors cursor-pointer"
+                              className="rounded-lg bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] hover:brightness-105 dark:bg-none dark:bg-indigo-600 dark:hover:bg-indigo-700 px-3 py-1.5 text-xs font-extrabold dark:text-white transition-colors cursor-pointer"
                             >
                               Submit Rating
                             </button>

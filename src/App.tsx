@@ -188,7 +188,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip flex bg-[#F5F3FF] dark:bg-[#100D27] text-[#100D27] dark:text-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex bg-[#72569F]/90 dark:bg-[#100D27] text-white">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -289,19 +289,19 @@ export function App() {
           )}
         </main>
 
-        <footer className="border-t border-violet-200/80 dark:border-[#241044] bg-white/80 dark:bg-[#100D27]/90 py-3.5 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#C4B5FD]/75">
+        <footer className="border-t border-[#FFBF45]/30 dark:border-[#241044] bg-[#241242]/92 dark:bg-[#100D27]/90 backdrop-blur-md py-3.5 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#E5DAFF] dark:text-[#C4B5FD]/75">
             <span>
-              <strong className="text-[#100D27] dark:text-white">SkillSwap</strong> · Exchange Skills. Share Knowledge. Grow Together.
+              <strong className="text-white">SkillSwap</strong> · Exchange Skills. Share Knowledge. Grow Together.
             </span>
             <div className="flex items-center gap-4">
-              <span className="font-mono font-semibold text-[#7138F5] dark:text-[#22D3EE]">
+              <span className="font-mono font-bold text-[#FFBF45] dark:text-[#22D3EE]">
                 Roll No: 2601040093
               </span>
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(true)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-[#C4B5FD]/75 dark:hover:text-rose-400 underline-offset-4 hover:underline transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#E5DAFF]/85 hover:text-[#FFBF45] dark:text-[#C4B5FD]/75 dark:hover:text-rose-400 underline-offset-4 hover:underline transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset Demo Data</span>

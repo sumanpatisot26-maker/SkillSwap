@@ -154,26 +154,26 @@ export function MentorDeskView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="rounded-2xl border border-[#C4B5FD] dark:border-slate-800 bg-[#EDE5FC]/95 dark:bg-[#111827] p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <GraduationCap className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-[#1F0F3D] dark:text-white flex items-center gap-2.5">
+            <GraduationCap className="h-6 w-6 text-[#7138F5] dark:text-indigo-400" />
             <span>Mentor Desk — {activeMember.name}</span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#4B3278] dark:text-slate-400 mt-1">
             Publish new skill offers, complete started sessions, and transfer credits into your wallet.
           </p>
         </div>
-        <div className="font-mono text-xs font-bold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-slate-800 dark:text-slate-200 shrink-0">
+        <div className="font-mono text-xs font-bold rounded-xl bg-[#28154C] dark:bg-slate-800 border border-[#FFBF45]/50 dark:border-slate-700 px-3.5 py-2 text-[#FFBF45] dark:text-slate-200 shrink-0">
           {myOffers.length} Offer{myOffers.length === 1 ? '' : 's'} · {incomingBookings.length} Booking{incomingBookings.length === 1 ? '' : 's'}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Create New Skill Offer */}
-        <section className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 sm:p-6 shadow-xs space-y-4">
-          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <PlusCircle className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+        <section className="lg:col-span-5 rounded-2xl border border-[#C4B5FD] dark:border-slate-800 bg-[#EDE5FC]/95 dark:bg-[#111827] p-5 sm:p-6 shadow-md space-y-4">
+          <h2 className="font-display text-base font-bold text-[#1F0F3D] dark:text-white flex items-center gap-2">
+            <PlusCircle className="h-5 w-5 text-[#7138F5] dark:text-indigo-400" />
             <span>Create New Skill Offer</span>
           </h2>
 
@@ -272,8 +272,8 @@ export function MentorDeskView({
                       onClick={() => setDuration(dur)}
                       className={`rounded-xl py-2 font-mono text-xs font-bold border transition-colors cursor-pointer ${
                         duration === dur
-                          ? 'border-indigo-600 bg-indigo-600 text-white'
-                          : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-slate-300'
+                          ? 'border-[#28154C] bg-[#28154C] text-[#FFBF45] dark:border-indigo-600 dark:bg-indigo-600 dark:text-white'
+                          : 'border-[#C4B5FD] dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-[#1F0F3D] dark:text-slate-200 hover:border-[#7138F5] dark:hover:border-slate-300'
                       }`}
                     >
                       {dur}m
@@ -398,7 +398,7 @@ export function MentorDeskView({
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 py-2.5 px-4 text-sm font-bold text-white shadow-xs transition-colors cursor-pointer"
+              className="w-full rounded-xl bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] hover:brightness-105 dark:bg-none dark:bg-indigo-600 dark:hover:bg-indigo-700 py-2.5 px-4 text-sm font-extrabold dark:text-white shadow-sm transition-colors cursor-pointer"
             >
               Publish Skill Offer
             </button>
@@ -408,24 +408,24 @@ export function MentorDeskView({
         {/* Right Column: Incoming Bookings + My Offers + Leaderboard */}
         <div className="lg:col-span-7 space-y-6">
           {/* Incoming Bookings */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 sm:p-6 shadow-xs space-y-4">
+          <section className="rounded-2xl border border-[#FFBF45]/40 dark:border-slate-800 bg-[#271549]/94 dark:bg-[#111827] p-5 sm:p-6 shadow-md space-y-4 text-white">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Clock className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
+                <Clock className="h-4.5 w-4.5 text-[#FFBF45] dark:text-indigo-400" />
                 <span>Incoming Bookings on My Offers</span>
               </h2>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-[#E5DAFF]/80 dark:text-slate-400">
                 Chronological
               </span>
             </div>
 
             {incomingBookings.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-1.5">
-                <BookOpen className="h-8 w-8 text-slate-300 dark:text-slate-600 mx-auto" />
-                <p className="text-sm font-bold text-slate-900 dark:text-white">
+              <div className="rounded-xl border border-dashed border-[#C4B5FD]/35 dark:border-slate-700 p-8 text-center space-y-1.5">
+                <BookOpen className="h-8 w-8 text-[#FFBF45]/75 dark:text-slate-600 mx-auto" />
+                <p className="text-sm font-bold text-white">
                   No incoming bookings yet
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#E5DAFF]/80 dark:text-slate-400">
                   Switch to another demo member to book one of {activeMember.name}’s offers, then switch back to complete it.
                 </p>
               </div>
@@ -438,11 +438,11 @@ export function MentorDeskView({
                   return (
                     <div
                       key={booking.id}
-                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                      className="rounded-xl border border-[#C4B5FD]/25 dark:border-slate-800 bg-[#361E63]/80 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                     >
                       <div className="space-y-1.5 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold rounded-md bg-slate-900 dark:bg-slate-800 text-white px-2 py-0.5">
+                          <span className="font-mono text-xs font-bold rounded-md bg-[#1A0D33] dark:bg-slate-800 border border-[#FFBF45]/45 dark:border-transparent text-[#FFBF45] dark:text-white px-2 py-0.5">
                             {booking.id}
                           </span>
                           <span
@@ -450,23 +450,23 @@ export function MentorDeskView({
                           >
                             {booking.status}
                           </span>
-                          <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                          <span className="font-mono text-[11px] font-semibold text-[#C4B5FD] dark:text-slate-400">
                             {formatRelativeTime(booking.startTime, now)}
                           </span>
                         </div>
 
-                        <p className="text-sm font-bold text-slate-900 dark:text-white">
+                        <p className="text-sm font-bold text-white">
                           {booking.skillTitle}
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#E5DAFF]/85 dark:text-slate-400">
                           <span className="inline-flex items-center gap-1">
-                            <User className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                            Learner: <strong className="text-slate-900 dark:text-slate-200">{learner?.name ?? 'Learner'}</strong>
+                            <User className="h-3.5 w-3.5 text-[#FFBF45] dark:text-indigo-400" />
+                            Learner: <strong className="text-white dark:text-slate-200">{learner?.name ?? 'Learner'}</strong>
                           </span>
                           <span>{formatDateTimeRange(booking.startTime, booking.endTime)}</span>
-                          <span className="inline-flex items-center gap-1 font-mono font-bold text-slate-900 dark:text-white">
-                            <Coins className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                          <span className="inline-flex items-center gap-1 font-mono font-bold text-[#FFBF45] dark:text-white">
+                            <Coins className="h-3.5 w-3.5 text-[#FFBF45] dark:text-indigo-400" />
                             {booking.creditCost} cr
                           </span>
                         </div>
@@ -480,14 +480,14 @@ export function MentorDeskView({
                               onClick={() => onCompleteBooking(booking.id)}
                               className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
                                 hasStarted
-                                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
-                                  : 'border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/35 text-amber-800 dark:text-amber-300 hover:bg-amber-100'
+                                  ? 'bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white shadow-xs'
+                                  : 'border border-[#FFBF45]/60 dark:border-amber-700/70 bg-[#1A0D33] dark:bg-amber-950/35 text-[#FFBF45] dark:text-amber-300 hover:bg-[#FFBF45]/20 dark:hover:bg-amber-100'
                               }`}
                             >
                               <CheckCircle2 className="h-4 w-4" />
                               <span>Mark Completed</span>
                             </button>
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                            <span className="text-[10px] text-[#E5DAFF]/75 dark:text-slate-400">
                               {hasStarted
                                 ? 'Started — ready to credit wallet'
                                 : 'Starts later (early complete blocked)'}
@@ -496,14 +496,14 @@ export function MentorDeskView({
                         )}
 
                         {booking.status === 'Completed' && (
-                          <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-emerald-300 dark:text-emerald-400">
                             <CheckCircle2 className="h-4 w-4" />
                             +{booking.creditCost} cr earned
                           </span>
                         )}
 
                         {booking.status === 'Cancelled' && (
-                          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          <span className="text-xs font-semibold text-[#E5DAFF]/75 dark:text-slate-400">
                             Cancelled by learner
                           </span>
                         )}
@@ -516,8 +516,8 @@ export function MentorDeskView({
           </section>
 
           {/* My Published Offers */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs space-y-3">
-            <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+          <section className="rounded-2xl border border-[#C4B5FD] dark:border-slate-800 bg-[#EDE5FC]/95 dark:bg-[#111827] p-5 shadow-md space-y-3">
+            <h2 className="font-display text-sm font-bold text-[#1F0F3D] dark:text-white">
               My Published Offers ({myOffers.length})
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -526,21 +526,21 @@ export function MentorDeskView({
                 return (
                   <div
                     key={offer.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 p-3 flex items-center justify-between gap-2"
+                    className="rounded-xl border border-[#C4B5FD] dark:border-slate-800 bg-white/80 dark:bg-slate-900/40 p-3 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      <p className="text-xs font-bold text-[#1F0F3D] dark:text-white truncate">
                         {offer.title}
                       </p>
-                      <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="font-mono text-[11px] text-[#5A4288] dark:text-slate-400">
                         {offer.category} · {offer.duration}m · {offer.creditCost} cr
                       </p>
                     </div>
                     <span
                       className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
                         open === 0
-                          ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
-                          : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                          ? 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300'
+                          : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
                       }`}
                     >
                       {open === 0 ? 'Fully Booked' : `${open} open`}
@@ -552,13 +552,13 @@ export function MentorDeskView({
           </section>
 
           {/* Top Mentors Leaderboard */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-xs space-y-3">
+          <section className="rounded-2xl border border-[#FFBF45]/45 dark:border-slate-800 bg-[#271549]/94 dark:bg-[#111827] p-5 shadow-md space-y-3 text-white">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Trophy className="h-4 w-4 text-amber-500" />
+              <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
+                <Trophy className="h-4 w-4 text-[#FFBF45]" />
                 <span>Top Mentors Leaderboard</span>
               </h2>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] text-[#E5DAFF]/80 dark:text-slate-400">
                 By completed sessions
               </span>
             </div>
@@ -569,8 +569,8 @@ export function MentorDeskView({
                   key={row.member.id}
                   className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs ${
                     idx === 0
-                      ? 'border-amber-200/80 bg-amber-50/50 dark:border-amber-500/20 dark:bg-amber-500/5'
-                      : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40'
+                      ? 'border-[#FFBF45]/60 bg-[#FFBF45]/12 dark:border-amber-500/20 dark:bg-amber-500/5'
+                      : 'border-[#C4B5FD]/25 dark:border-slate-800 bg-[#361E63]/75 dark:bg-slate-900/40'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -581,22 +581,22 @@ export function MentorDeskView({
                       member={row.member}
                       sizeClass="h-8 w-8"
                       textClass="text-[10px]"
-                      ringClass="ring-1 ring-slate-200 dark:ring-slate-700"
+                      ringClass="ring-1 ring-[#FFBF45]/50 dark:ring-slate-700"
                     />
                     <div className="min-w-0">
-                      <p className="font-bold text-slate-900 dark:text-white truncate">
+                      <p className="font-bold text-white truncate">
                         {row.member.name}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-[11px] text-[#E5DAFF]/80 dark:text-slate-400">
                         {row.activeOffers} offer{row.activeOffers === 1 ? '' : 's'}
                       </p>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-mono font-bold text-slate-900 dark:text-white">
+                    <p className="font-mono font-bold text-white">
                       {row.completedCount} completed
                     </p>
-                    <p className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <p className="font-mono text-[11px] text-[#FFBF45] dark:text-emerald-400 font-semibold">
                       +{row.creditsEarned} cr earned
                     </p>
                   </div>
@@ -607,7 +607,7 @@ export function MentorDeskView({
               <button
                 type="button"
                 onClick={() => setShowAllMentors((prev) => !prev)}
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 py-2 text-xs font-bold text-indigo-600 dark:text-indigo-300 transition-colors cursor-pointer"
+                className="w-full rounded-xl border border-[#FFBF45]/45 dark:border-slate-800 bg-[#1A0D33] dark:bg-slate-900/60 hover:bg-[#361E63] dark:hover:bg-slate-800 py-2 text-xs font-bold text-[#FFBF45] dark:text-indigo-300 transition-colors cursor-pointer"
               >
                 {showAllMentors
                   ? 'Show Top 6 Mentors'

@@ -85,29 +85,29 @@ export function BookingModal({
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="relative w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-[#C4B5FD] dark:border-slate-800 bg-[#EFE9FC] dark:bg-[#111827] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         {/* Top Modal Header */}
-        <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 px-6 py-4 flex items-start justify-between gap-4">
+        <div className="border-b border-[#FFBF45]/35 dark:border-slate-800 bg-gradient-to-r from-[#1B0D36] via-[#2C1654] to-[#4A2585] dark:bg-none dark:bg-slate-900/90 px-6 py-4 flex items-start justify-between gap-4 text-white">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="inline-flex items-center rounded-md bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-400/25 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex items-center rounded-md bg-white/15 dark:bg-indigo-500/15 border border-[#FFBF45]/50 dark:border-indigo-400/25 px-2 py-0.5 text-[11px] font-semibold text-[#FFBF45] dark:text-indigo-300">
                 {offer.category} · {offer.level}
               </span>
-              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
+              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#E5DAFF] dark:text-slate-300">
+                <Clock className="h-3.5 w-3.5 text-[#FFBF45] dark:text-slate-400" />
                 {offer.duration} min
               </span>
             </div>
             <h2
               id="booking-modal-title"
-              className="font-display text-lg font-extrabold text-slate-900 dark:text-white leading-snug"
+              className="font-display text-lg font-extrabold text-white leading-snug"
             >
               {offer.title}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
-              <User className="h-3.5 w-3.5 text-indigo-500" />
+            <p className="text-xs text-[#E5DAFF] dark:text-slate-400 mt-0.5 flex items-center gap-2">
+              <User className="h-3.5 w-3.5 text-[#FFBF45] dark:text-indigo-500" />
               <span>
-                Mentor: <strong className="text-slate-800 dark:text-slate-200">{mentor?.name ?? 'Mentor'}</strong>
+                Mentor: <strong className="text-white dark:text-slate-200">{mentor?.name ?? 'Mentor'}</strong>
               </span>
             </p>
           </div>
@@ -115,7 +115,7 @@ export function BookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close booking modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+            className="rounded-lg p-1.5 text-[#E5DAFF] dark:text-slate-400 hover:bg-white/15 dark:hover:bg-slate-800 hover:text-white transition-colors cursor-pointer shrink-0"
           >
             <X className="h-5 w-5" />
           </button>
@@ -288,23 +288,23 @@ export function BookingModal({
 
         {/* Footer */}
         {!confirmedBooking && (
-          <div className="border-t border-slate-200 dark:border-slate-800 px-6 py-4 bg-slate-50 dark:bg-slate-900/70 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
-              <Coins className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <div className="border-t border-[#C4B5FD] dark:border-slate-800 px-6 py-4 bg-[#E5DAFB] dark:bg-slate-900/70 flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#1F0F3D] dark:text-slate-300">
+              <Coins className="h-4 w-4 text-[#7138F5] dark:text-indigo-400" />
               Cost: {offer.creditCost} credit{offer.creditCost === 1 ? '' : 's'}
             </span>
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="rounded-xl border border-[#C4B5FD] dark:border-slate-700 bg-white/75 dark:bg-transparent px-4 py-2 text-xs font-semibold text-[#1F0F3D] dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirm}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] hover:brightness-105 dark:bg-none dark:bg-indigo-600 dark:hover:bg-indigo-700 px-5 py-2 text-xs sm:text-sm font-extrabold dark:text-white shadow-sm transition-colors cursor-pointer"
               >
                 <span>Confirm Booking</span>
                 <ArrowRight className="h-3.5 w-3.5" />

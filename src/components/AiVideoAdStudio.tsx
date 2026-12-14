@@ -435,27 +435,27 @@ export function AiVideoAdStudio({
   return (
     <section
       aria-label="AI Video Advertisement & Best Mentor Spotlight"
-      className="rounded-3xl border border-violet-200/80 dark:border-[#7138F5]/40 bg-white dark:bg-[#191236] p-4 sm:p-6 shadow-sm space-y-5"
+      className="rounded-3xl border border-[#FFBF45]/45 dark:border-[#7138F5]/40 bg-[#251345]/92 dark:bg-[#191236] backdrop-blur-md p-4 sm:p-6 shadow-xl space-y-5 text-white"
     >
       {/* Header + Ad Customizer Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7138F5]/15 to-[#22D3EE]/15 border border-[#7138F5]/30 px-3 py-1 text-[11px] font-extrabold text-[#7138F5] dark:text-[#22D3EE]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1A0D33] dark:bg-gradient-to-r dark:from-[#7138F5]/15 dark:to-[#22D3EE]/15 border border-[#FFBF45]/55 dark:border-[#7138F5]/30 px-3 py-1 text-[11px] font-extrabold text-[#FFBF45] dark:text-[#22D3EE]">
             <Film className="h-3.5 w-3.5" />
             AI Video Ad &amp; Voice Commercial Studio
           </span>
-          <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#100D27] dark:text-white mt-1.5">
+          <h2 className="font-display text-lg sm:text-xl font-extrabold text-white mt-1.5">
             Watch Personalized AI Mentor Ad{' '}
             {selectedLocation === 'All' ? '' : `for ${selectedLocation}`}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/80">
+          <p className="text-xs text-[#E5DAFF] dark:text-[#C4B5FD]/80">
             Dynamically generates a narrated 24s startup promo video starring the highest-rated mentors matching your selected city &amp; skill.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <MapPin className="h-3.5 w-3.5 text-[#7138F5] dark:text-[#22D3EE] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <MapPin className="h-3.5 w-3.5 text-[#FFBF45] dark:text-[#22D3EE] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <label htmlFor="ad-city-select" className="sr-only">
               Select City for AI Video Ad
             </label>
@@ -466,11 +466,11 @@ export function AiVideoAdStudio({
                 onSelectLocation(e.target.value as 'All' | CityLocation);
                 setElapsedSec(0);
               }}
-              className="rounded-xl border border-violet-200 dark:border-[#241044] bg-violet-50/70 dark:bg-[#100D27] pl-8 pr-3 py-2 text-xs font-bold text-[#100D27] dark:text-white focus:border-[#7138F5] focus:outline-none cursor-pointer"
+              className="rounded-xl border border-[#C4B5FD]/35 dark:border-[#241044] bg-[#361E63] dark:bg-[#100D27] pl-8 pr-3 py-2 text-xs font-bold text-white focus:border-[#FFBF45] dark:focus:border-[#7138F5] focus:outline-none cursor-pointer"
             >
-              <option value="All">All Cities</option>
+              <option value="All" className="bg-[#251345] dark:bg-[#100D27]">All Cities</option>
               {LOCATIONS.map((city) => (
-                <option key={city} value={city}>
+                <option key={city} value={city} className="bg-[#251345] dark:bg-[#100D27]">
                   {city}
                 </option>
               ))}
@@ -488,11 +488,11 @@ export function AiVideoAdStudio({
                 setAdCategory(e.target.value as 'All' | SkillCategory);
                 setElapsedSec(0);
               }}
-              className="rounded-xl border border-violet-200 dark:border-[#241044] bg-violet-50/70 dark:bg-[#100D27] px-3 py-2 text-xs font-bold text-[#100D27] dark:text-white focus:border-[#7138F5] focus:outline-none cursor-pointer"
+              className="rounded-xl border border-[#C4B5FD]/35 dark:border-[#241044] bg-[#361E63] dark:bg-[#100D27] px-3 py-2 text-xs font-bold text-white focus:border-[#FFBF45] dark:focus:border-[#7138F5] focus:outline-none cursor-pointer"
             >
-              <option value="All">All Categories</option>
+              <option value="All" className="bg-[#251345] dark:bg-[#100D27]">All Categories</option>
               {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
+                <option key={cat} value={cat} className="bg-[#251345] dark:bg-[#100D27]">
                   {cat}
                 </option>
               ))}
@@ -508,7 +508,7 @@ export function AiVideoAdStudio({
                   : `Find the best mentor in ${selectedLocation}`
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#22D3EE] px-3.5 py-2 text-xs font-extrabold text-white shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] dark:from-[#7138F5] dark:to-[#22D3EE] dark:text-white px-3.5 py-2 text-xs font-extrabold shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
           >
             <Mic className="h-3.5 w-3.5" />
             <span>Ask AI Voice</span>
@@ -560,12 +560,12 @@ export function AiVideoAdStudio({
           )}
 
           {/* Player Control Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-violet-100 dark:border-[#241044] bg-violet-50/60 dark:bg-[#100D27] px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#C4B5FD]/30 dark:border-[#241044] bg-[#361E63]/85 dark:bg-[#100D27] px-3 py-2">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleTogglePlay}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7138F5] hover:bg-[#5f2ce0] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFBF45] text-[#1B0D36] hover:brightness-105 dark:bg-[#7138F5] dark:hover:bg-[#5f2ce0] dark:text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer"
               >
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>{isPlaying ? 'Pause' : 'Play Ad'}</span>
@@ -579,13 +579,13 @@ export function AiVideoAdStudio({
                   setIsPlaying(true);
                 }}
                 aria-label="Restart Video Ad"
-                className="rounded-xl border border-violet-200 dark:border-[#241044] bg-white dark:bg-[#191236] p-1.5 text-slate-700 dark:text-[#C4B5FD] hover:border-[#7138F5] cursor-pointer"
+                className="rounded-xl border border-[#C4B5FD]/35 dark:border-[#241044] bg-[#1A0D33] dark:bg-[#191236] p-1.5 text-[#E5DAFF] dark:text-[#C4B5FD] hover:border-[#FFBF45] dark:hover:border-[#7138F5] cursor-pointer"
                 title="Restart Ad"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
 
-              <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-[#22D3EE] px-1.5 tabular-nums">
+              <span className="font-mono text-[11px] font-bold text-[#FFBF45] dark:text-[#22D3EE] px-1.5 tabular-nums">
                 00:{String(Math.floor(elapsedSec)).padStart(2, '0')} / 00:{deck.totalDurationSec}
               </span>
             </div>
@@ -597,8 +597,8 @@ export function AiVideoAdStudio({
                   onClick={() => setVoiceEnabled((v) => !v)}
                   className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer ${
                     voiceEnabled
-                      ? 'border-[#7138F5]/40 bg-white dark:bg-[#191236] text-[#7138F5] dark:text-[#22D3EE]'
-                      : 'border-slate-200 dark:border-[#241044] text-slate-400'
+                      ? 'border-[#FFBF45]/50 dark:border-[#7138F5]/40 bg-[#1A0D33] dark:bg-[#191236] text-[#FFBF45] dark:text-[#22D3EE]'
+                      : 'border-white/15 dark:border-[#241044] text-white/50 dark:text-slate-400'
                   }`}
                 >
                   {voiceEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
@@ -611,8 +611,8 @@ export function AiVideoAdStudio({
                 onClick={() => setCaptionsEnabled((c) => !c)}
                 className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer ${
                   captionsEnabled
-                    ? 'border-[#7138F5]/40 bg-white dark:bg-[#191236] text-[#7138F5] dark:text-[#22D3EE]'
-                    : 'border-slate-200 dark:border-[#241044] text-slate-400'
+                    ? 'border-[#FFBF45]/50 dark:border-[#7138F5]/40 bg-[#1A0D33] dark:bg-[#191236] text-[#FFBF45] dark:text-[#22D3EE]'
+                    : 'border-white/15 dark:border-[#241044] text-white/50 dark:text-slate-400'
                 }`}
               >
                 <Captions className="h-3.5 w-3.5" />
@@ -622,17 +622,17 @@ export function AiVideoAdStudio({
               <button
                 type="button"
                 onClick={handleDownloadClip}
-                className="inline-flex items-center gap-1 rounded-xl border border-violet-200 dark:border-[#241044] bg-white dark:bg-[#191236] px-2.5 py-1.5 text-[11px] font-bold text-[#100D27] dark:text-white hover:border-[#7138F5] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#C4B5FD]/35 dark:border-[#241044] bg-[#1A0D33] dark:bg-[#191236] px-2.5 py-1.5 text-[11px] font-bold text-white hover:border-[#FFBF45] dark:hover:border-[#7138F5] cursor-pointer"
                 title="Record & download 6s promo clip"
               >
-                <Download className="h-3.5 w-3.5 text-[#7138F5] dark:text-[#22D3EE]" />
+                <Download className="h-3.5 w-3.5 text-[#FFBF45] dark:text-[#22D3EE]" />
                 <span className="hidden sm:inline">Save Clip</span>
               </button>
             </div>
           </div>
 
           {exportStatus && (
-            <p className="text-[11px] font-semibold text-[#7138F5] dark:text-[#22D3EE] px-1">
+            <p className="text-[11px] font-semibold text-[#FFBF45] dark:text-[#22D3EE] px-1">
               {exportStatus}
             </p>
           )}
@@ -641,7 +641,7 @@ export function AiVideoAdStudio({
         {/* Right Column: Storyboard Chapters + Book Featured Mentor */}
         <div className="lg:col-span-5 flex flex-col justify-between gap-4 min-w-0">
           <div className="space-y-2">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-[#C4B5FD]/60">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#E5DAFF]/75 dark:text-[#C4B5FD]/60">
               AI Ad Storyboard Scenes
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
@@ -654,17 +654,17 @@ export function AiVideoAdStudio({
                     onClick={() => jumpToScene(scene.index)}
                     className={`rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
                       isActive
-                        ? 'border-[#7138F5] bg-violet-50 dark:bg-[#241044] shadow-xs'
-                        : 'border-slate-200 dark:border-[#241044] bg-slate-50/60 dark:bg-[#100D27]/60 hover:border-[#7138F5]/50'
+                        ? 'border-[#FFBF45] dark:border-[#7138F5] bg-[#361E63] dark:bg-[#241044] shadow-xs'
+                        : 'border-[#C4B5FD]/25 dark:border-[#241044] bg-[#1A0D33]/75 dark:bg-[#100D27]/60 hover:border-[#FFBF45]/60 dark:hover:border-[#7138F5]/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[10px] font-extrabold text-[#7138F5] dark:text-[#22D3EE]">
+                      <span className="font-mono text-[10px] font-extrabold text-[#FFBF45] dark:text-[#22D3EE]">
                         0{scene.index + 1} · {scene.durationSec}s
                       </span>
-                      {isActive && <Sparkles className="h-3 w-3 text-[#7138F5] dark:text-[#22D3EE]" />}
+                      {isActive && <Sparkles className="h-3 w-3 text-[#FFBF45] dark:text-[#22D3EE]" />}
                     </div>
-                    <p className="text-xs font-bold text-[#100D27] dark:text-white truncate mt-1">
+                    <p className="text-xs font-bold text-white truncate mt-1">
                       {scene.headline}
                     </p>
                   </button>
@@ -674,38 +674,38 @@ export function AiVideoAdStudio({
           </div>
 
           <div className="space-y-2.5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-[#C4B5FD]/60">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#E5DAFF]/75 dark:text-[#C4B5FD]/60">
               Featured in This Ad — Book Directly
             </p>
             {deck.featuredMatches.map((match, idx) => (
               <div
                 key={match.offer.id}
-                className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/35 bg-gradient-to-r from-violet-50/70 to-white dark:from-[#241044]/60 dark:to-[#100D27] p-3 flex items-center justify-between gap-3"
+                className="rounded-2xl border border-[#FFBF45]/45 dark:border-[#7138F5]/35 bg-[#EFE9FC]/95 dark:bg-gradient-to-r dark:from-[#241044]/60 dark:to-[#100D27] p-3 flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <MentorAvatar
                     member={match.mentor}
                     sizeClass="h-10 w-10"
-                    ringClass="ring-2 ring-[#7138F5]/40"
+                    ringClass="ring-2 ring-[#FFBF45] dark:ring-[#7138F5]/40"
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded bg-[#7138F5]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#7138F5] dark:text-[#22D3EE] whitespace-nowrap shrink-0">
+                      <span className="rounded bg-[#28154C] dark:bg-[#7138F5]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#FFBF45] dark:text-[#22D3EE] whitespace-nowrap shrink-0">
                         #{idx + 1} Spot
                       </span>
-                      <span className="text-xs font-extrabold text-[#100D27] dark:text-white truncate">
+                      <span className="text-xs font-extrabold text-[#1F0F3D] dark:text-white truncate">
                         {match.mentor.name}
                       </span>
                     </div>
-                    <p className="text-xs font-bold text-[#241044] dark:text-[#C4B5FD] truncate">
+                    <p className="text-xs font-bold text-[#4B3278] dark:text-[#C4B5FD] truncate">
                       {match.offer.title}
                     </p>
-                    <p className="text-[11px] font-mono text-amber-600 dark:text-amber-300 flex items-center gap-2">
+                    <p className="text-[11px] font-mono text-amber-700 dark:text-amber-300 flex items-center gap-2">
                       <span className="inline-flex items-center gap-0.5">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
                         {match.offer.averageRating.toFixed(1)}
                       </span>
-                      <span className="text-slate-500 dark:text-[#C4B5FD]/75">
+                      <span className="text-[#5A4288] dark:text-[#C4B5FD]/75">
                         {match.mentor.location} · {match.offer.creditCost} cr
                       </span>
                     </p>
@@ -719,7 +719,7 @@ export function AiVideoAdStudio({
                     stopSpeaking();
                     onOpenOffer(match.offer);
                   }}
-                  className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#9333EA] hover:from-[#5f2ce0] hover:to-[#7e22ce] px-3 py-2 text-[11px] font-bold text-white cursor-pointer"
+                  className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] hover:brightness-105 dark:from-[#7138F5] dark:to-[#9333EA] dark:hover:from-[#5f2ce0] dark:hover:to-[#7e22ce] px-3 py-2 text-[11px] font-extrabold dark:text-white cursor-pointer"
                 >
                   <span>Book</span>
                   <ArrowRight className="h-3 w-3" />

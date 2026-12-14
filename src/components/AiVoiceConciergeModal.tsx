@@ -210,12 +210,12 @@ export function AiVoiceConciergeModal({
       aria-modal="true"
       aria-labelledby="ai-voice-title"
     >
-      <div className="w-full max-w-2xl rounded-3xl border border-violet-300/60 dark:border-[#7138F5]/50 bg-white dark:bg-[#150F2E] shadow-2xl overflow-hidden my-auto">
+      <div className="w-full max-w-2xl rounded-3xl border border-[#FFBF45]/55 dark:border-[#7138F5]/50 bg-[#EFE9FC] dark:bg-[#150F2E] shadow-2xl overflow-hidden my-auto">
         {/* Top Studio Bar */}
-        <div className="bg-gradient-to-r from-[#100D27] via-[#241044] to-[#7138F5] px-4 sm:px-6 py-4 text-white flex items-center justify-between gap-3">
+        <div className="bg-gradient-to-r from-[#1B0D36] via-[#2C1654] to-[#4A2585] dark:from-[#100D27] dark:via-[#241044] dark:to-[#7138F5] px-4 sm:px-6 py-4 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="relative h-10 w-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-              <Sparkles className="h-5 w-5 text-[#22D3EE]" />
+            <div className="relative h-10 w-10 rounded-2xl bg-white/10 border border-[#FFBF45]/50 dark:border-white/20 flex items-center justify-center shrink-0">
+              <Sparkles className="h-5 w-5 text-[#FFBF45] dark:text-[#22D3EE]" />
               {(listening || speaking) && (
                 <span className="absolute -top-1 -right-1 flex h-3 w-3">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22D3EE] opacity-75" />
@@ -277,7 +277,7 @@ export function AiVoiceConciergeModal({
                 className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition-all cursor-pointer shrink-0 ${
                   listening
                     ? 'bg-rose-600 text-white shadow-lg shadow-rose-500/30 animate-pulse'
-                    : 'bg-gradient-to-r from-[#7138F5] to-[#9333EA] hover:from-[#5f2ce0] hover:to-[#7e22ce] text-white shadow-md shadow-[#7138F5]/25'
+                    : 'bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] dark:from-[#7138F5] dark:to-[#9333EA] dark:hover:from-[#5f2ce0] dark:hover:to-[#7e22ce] dark:text-white shadow-md shadow-[#FFBF45]/25 dark:shadow-[#7138F5]/25'
                 }`}
               >
                 {listening ? (
@@ -287,7 +287,7 @@ export function AiVoiceConciergeModal({
                   </>
                 ) : (
                   <>
-                    <Mic className="h-4 w-4 text-[#22D3EE]" />
+                    <Mic className="h-4 w-4 text-[#1B0D36] dark:text-[#22D3EE]" />
                     <span>Speak to AI</span>
                   </>
                 )}

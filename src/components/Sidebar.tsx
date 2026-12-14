@@ -70,19 +70,19 @@ export function Sidebar({
   };
 
   const sidebarBody = (
-    <div className="flex h-full flex-col justify-between bg-gradient-to-b from-[#100D27] via-[#1B123B] to-[#241044] text-white p-4 border-r border-white/10">
+    <div className="flex h-full flex-col justify-between bg-gradient-to-b from-[#1D0F38] via-[#2B1654] to-[#3B1E6E] dark:from-[#100D27] dark:via-[#1B123B] dark:to-[#241044] text-white p-4 border-r border-[#C4B5FD]/25 dark:border-white/10">
       <div className="space-y-6">
         {/* Brand */}
         <div className="flex items-center justify-between px-2 pt-1">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#7138F5] to-[#22D3EE] shadow-md shadow-[#7138F5]/30">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFBF45] via-[#A855F7] to-[#7138F5] dark:from-[#7138F5] dark:to-[#22D3EE] shadow-md shadow-[#FFBF45]/20 dark:shadow-[#7138F5]/30">
               <Layers className="h-4.5 w-4.5 text-white" />
             </div>
             <div>
               <span className="font-display text-base font-extrabold tracking-tight block leading-none">
                 SkillSwap
               </span>
-              <span className="font-mono text-[10px] text-[#C4B5FD] tracking-wide">
+              <span className="font-mono text-[10px] text-[#FFBF45] dark:text-[#C4B5FD] tracking-wide">
                 Roll No: 2601040093
               </span>
             </div>
@@ -113,14 +113,14 @@ export function Sidebar({
                 onClick={() => handleNavClick(item.id)}
                 className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#7138F5] to-[#9333EA] text-white shadow-md shadow-[#7138F5]/30 ring-1 ring-white/20'
-                    : 'text-[#C4B5FD]/85 hover:bg-white/8 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] font-extrabold shadow-md shadow-[#FFBF45]/25 ring-1 ring-[#FFBF45]/60 dark:from-[#7138F5] dark:to-[#9333EA] dark:text-white dark:shadow-[#7138F5]/30 dark:ring-white/20'
+                    : 'text-[#E5DAFF] dark:text-[#C4B5FD]/85 hover:bg-white/10 dark:hover:bg-white/8 hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      isActive ? 'text-[#22D3EE]' : 'text-[#C4B5FD]/70'
+                      isActive ? 'text-[#1B0D36] dark:text-[#22D3EE]' : 'text-[#FFBF45]/85 dark:text-[#C4B5FD]/70'
                     }`}
                   />
                   <span className="truncate">{item.label}</span>
@@ -129,8 +129,8 @@ export function Sidebar({
                   <span
                     className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${
                       isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-white/8 text-[#22D3EE]'
+                        ? 'bg-[#1B0D36]/15 text-[#1B0D36] dark:bg-white/20 dark:text-white'
+                        : 'bg-[#1A0D33] text-[#FFBF45] dark:bg-white/8 dark:text-[#22D3EE]'
                     }`}
                   >
                     {item.badge}
@@ -157,12 +157,12 @@ export function Sidebar({
               <p className="text-[10px] text-[#C4B5FD]/80 truncate">{activeMember.role}</p>
             </div>
           </div>
-          <div className="flex items-center justify-between rounded-lg bg-[#100D27]/70 px-2.5 py-1.5 text-xs">
-            <span className="text-[#C4B5FD]/80 flex items-center gap-1">
-              <Coins className="h-3.5 w-3.5 text-[#22D3EE]" />
+          <div className="flex items-center justify-between rounded-lg bg-[#1A0D33] dark:bg-[#100D27]/70 border border-[#FFBF45]/30 dark:border-transparent px-2.5 py-1.5 text-xs">
+            <span className="text-[#E5DAFF] dark:text-[#C4B5FD]/80 flex items-center gap-1">
+              <Coins className="h-3.5 w-3.5 text-[#FFBF45] dark:text-[#22D3EE]" />
               Balance
             </span>
-            <span className="font-mono font-bold text-[#22D3EE] tabular-nums">
+            <span className="font-mono font-bold text-[#FFBF45] dark:text-[#22D3EE] tabular-nums">
               {activeBalance} credits
             </span>
           </div>
@@ -174,7 +174,7 @@ export function Sidebar({
             onOpenAiVoice();
             onCloseMobile();
           }}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#22D3EE] px-3 py-2.5 text-xs font-extrabold text-white shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] dark:from-[#7138F5] dark:to-[#22D3EE] dark:text-white px-3 py-2.5 text-xs font-extrabold shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
         >
           <Mic className="h-4 w-4" />
           <span>AI Voice Finder</span>

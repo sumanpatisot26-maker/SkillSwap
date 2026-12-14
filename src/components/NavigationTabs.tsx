@@ -49,7 +49,7 @@ export function NavigationTabs({
   return (
     <nav
       aria-label="Quick navigation"
-      className="lg:hidden border-b border-violet-200/70 dark:border-[#241044] bg-white/95 dark:bg-[#100D27]/95"
+      className="lg:hidden border-b border-[#C4B5FD]/25 dark:border-[#241044] bg-[#2D1752]/95 dark:bg-[#100D27]/95"
     >
       <div className="px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         {tabs.map((tab) => {
@@ -62,18 +62,18 @@ export function NavigationTabs({
               onClick={() => onSelectTab(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#7138F5] to-[#9333EA] text-white shadow-sm'
-                  : 'text-slate-600 dark:text-[#C4B5FD]/80 hover:bg-violet-50 dark:hover:bg-[#241044]'
+                  ? 'bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] font-extrabold dark:from-[#7138F5] dark:to-[#9333EA] dark:text-white shadow-sm'
+                  : 'text-[#E5DAFF] dark:text-[#C4B5FD]/80 hover:bg-white/10 dark:hover:bg-[#241044]'
               }`}
             >
-              <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-[#22D3EE]' : ''}`} />
+              <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-[#1B0D36] dark:text-[#22D3EE]' : ''}`} />
               <span>{tab.label}</span>
               {tab.badge && (
                 <span
                   className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                     isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-violet-100 text-[#241044] dark:bg-[#241044] dark:text-[#22D3EE]'
+                      ? 'bg-[#1B0D36]/15 text-[#1B0D36] dark:bg-white/20 dark:text-white'
+                      : 'bg-[#1A0D33] text-[#FFBF45] dark:bg-[#241044] dark:text-[#22D3EE]'
                   }`}
                 >
                   {tab.badge}

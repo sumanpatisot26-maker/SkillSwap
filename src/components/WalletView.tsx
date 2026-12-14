@@ -60,11 +60,11 @@ export function WalletView({ state, activeMember, onNotifySuccess }: WalletViewP
   return (
     <div className="space-y-6">
       {/* Time-Credit Pass Hero Card */}
-      <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-6 sm:p-7 text-white shadow-lg border border-slate-800">
+      <section className="rounded-2xl bg-gradient-to-br from-[#1B0D36] via-[#2C1654] to-[#4A2585] dark:from-slate-900 dark:via-slate-800 dark:to-indigo-950 p-6 sm:p-7 text-white shadow-xl border border-[#FFBF45]/45 dark:border-slate-800">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-indigo-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-[#FFBF45]/45 dark:border-white/15 px-3 py-1 text-xs font-semibold text-[#FFBF45] dark:text-indigo-200">
                 <CreditCard className="h-3.5 w-3.5" />
                 Time-Credit Pass
               </span>
@@ -86,17 +86,17 @@ export function WalletView({ state, activeMember, onNotifySuccess }: WalletViewP
             </div>
 
             <div>
-              <p className="text-xs font-medium text-slate-400">
+              <p className="text-xs font-medium text-[#E5DAFF] dark:text-slate-400">
                 {activeMember.name} · Available Balance
               </p>
               <div className="mt-1 flex items-baseline gap-2.5">
                 <span
                   data-testid="wallet-balance"
-                  className="font-mono text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-white"
+                  className="font-mono text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-[#FFBF45] dark:text-white"
                 >
                   {summary.balance}
                 </span>
-                <span className="text-sm font-semibold text-indigo-300">credits</span>
+                <span className="text-sm font-semibold text-[#E5DAFF] dark:text-indigo-300">credits</span>
               </div>
             </div>
           </div>
@@ -133,9 +133,9 @@ export function WalletView({ state, activeMember, onNotifySuccess }: WalletViewP
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 px-4 py-2 text-xs font-bold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FFBF45] to-[#F59E0B] text-[#1B0D36] hover:brightness-105 dark:bg-none dark:bg-white dark:text-slate-900 dark:hover:bg-indigo-50 px-4 py-2 text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
             >
-              <Download className="h-3.5 w-3.5 text-indigo-600" />
+              <Download className="h-3.5 w-3.5 text-[#1B0D36] dark:text-indigo-600" />
               <span>Export Ledger CSV</span>
             </button>
           </div>
@@ -143,38 +143,38 @@ export function WalletView({ state, activeMember, onNotifySuccess }: WalletViewP
       </section>
 
       {/* Financial Transaction Feed */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-xs overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Wallet className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+      <section className="rounded-2xl border border-[#C4B5FD] dark:border-slate-800 bg-[#EDE5FC]/95 dark:bg-[#111827] shadow-md overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#C4B5FD] dark:border-slate-800 flex items-center justify-between">
+          <h2 className="font-display text-base font-bold text-[#1F0F3D] dark:text-white flex items-center gap-2">
+            <Wallet className="h-4 w-4 text-[#7138F5] dark:text-indigo-400" />
             <span>Transaction Ledger ({summary.entries.length})</span>
           </h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-[#5A4288] dark:text-slate-400">
             Reverse chronological
           </span>
         </div>
 
         {summary.entries.length === 0 ? (
           <div className="p-12 text-center space-y-2.5">
-            <div className="h-11 w-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto">
-              <ReceiptText className="h-5 w-5 text-slate-400" />
+            <div className="h-11 w-11 rounded-2xl bg-[#DDD2F6] dark:bg-slate-800 flex items-center justify-center mx-auto">
+              <ReceiptText className="h-5 w-5 text-[#4B3278] dark:text-slate-400" />
             </div>
-            <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+            <p className="font-display text-sm font-bold text-[#1F0F3D] dark:text-white">
               No ledger entries yet
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+            <p className="text-xs text-[#5A4288] dark:text-slate-400 max-w-sm mx-auto">
               {activeMember.name} holds {summary.startingCredits} starting credits. Book a skill session or complete a mentoring session to see transactions recorded here.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="divide-y divide-[#C4B5FD]/60 dark:divide-slate-800/80">
             {summary.entries.map((entry) => {
               const style = TYPE_STYLES[entry.type];
               const Icon = entry.type === 'Refund' ? RotateCcw : style.icon;
               return (
                 <div
                   key={entry.id}
-                  className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors"
+                  className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-white/45 dark:hover:bg-slate-900/40 transition-colors"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
                     <div
@@ -190,18 +190,18 @@ export function WalletView({ state, activeMember, onNotifySuccess }: WalletViewP
                         >
                           {entry.type}
                         </span>
-                        <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                        <span className="font-mono text-xs font-semibold text-[#FFBF45] dark:text-slate-300 bg-[#28154C] dark:bg-slate-800 px-2 py-0.5 rounded-md">
                           {entry.bookingId}
                         </span>
-                        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="font-mono text-[11px] text-[#5A4288] dark:text-slate-400">
                           {formatShortDateTime(entry.createdAt)}
                         </span>
                       </div>
 
-                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                      <p className="text-sm font-bold text-[#1F0F3D] dark:text-white truncate">
                         {entry.sessionTitle}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-[#4B3278] dark:text-slate-400">
                         {entry.description}
                       </p>
                     </div>
