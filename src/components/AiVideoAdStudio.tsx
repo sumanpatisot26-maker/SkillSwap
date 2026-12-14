@@ -528,10 +528,10 @@ export function AiVideoAdStudio({
               className="w-full aspect-video block cursor-pointer"
             />
 
-            {/* Closed Caption Overlay */}
+            {/* Closed Caption Overlay (sm+ inside video frame) */}
             {captionsEnabled && (
-              <div className="pointer-events-none absolute bottom-12 sm:bottom-14 left-3 right-3 flex justify-center">
-                <p className="rounded-xl bg-[#100D27]/85 border border-white/15 px-3 py-1.5 text-[11px] sm:text-xs font-medium text-white text-center max-w-xl shadow-lg">
+              <div className="pointer-events-none hidden sm:flex absolute bottom-12 left-3 right-3 justify-center">
+                <p className="rounded-xl bg-[#100D27]/85 border border-white/15 px-3 py-1.5 text-xs font-medium text-white text-center max-w-xl shadow-lg">
                   {activeScene.narration}
                 </p>
               </div>
@@ -551,6 +551,13 @@ export function AiVideoAdStudio({
               </button>
             )}
           </div>
+
+          {/* Mobile Subtitle Strip below video so video frame stays unobstructed */}
+          {captionsEnabled && (
+            <div className="sm:hidden rounded-xl bg-[#100D27] border border-[#7138F5]/40 px-3 py-2 text-[11px] font-medium text-[#C4B5FD] leading-relaxed">
+              {activeScene.narration}
+            </div>
+          )}
 
           {/* Player Control Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-violet-100 dark:border-[#241044] bg-violet-50/60 dark:bg-[#100D27] px-3 py-2">
@@ -683,7 +690,7 @@ export function AiVideoAdStudio({
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded bg-[#7138F5]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#7138F5] dark:text-[#22D3EE]">
+                      <span className="rounded bg-[#7138F5]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#7138F5] dark:text-[#22D3EE] whitespace-nowrap shrink-0">
                         #{idx + 1} Spot
                       </span>
                       <span className="text-xs font-extrabold text-[#100D27] dark:text-white truncate">
