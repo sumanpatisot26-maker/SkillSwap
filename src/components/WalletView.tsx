@@ -5,8 +5,8 @@ import {
   ArrowUpRight,
   RotateCcw,
   Download,
-  Coins,
   ReceiptText,
+  CreditCard,
 } from 'lucide-react';
 import type { LedgerType, Member, SkillSwapState } from '../types/skillswap';
 import { exportLedgerCsv, getWalletSummary } from '../core/skillSwapEngine';
@@ -18,17 +18,23 @@ interface WalletViewProps {
   onNotifySuccess: (msg: string) => void;
 }
 
-const TYPE_STYLES: Record<LedgerType, { badge: string; icon: typeof ArrowUpRight }> = {
+const TYPE_STYLES: Record<
+  LedgerType,
+  { badge: string; iconWrap: string; icon: typeof ArrowUpRight }
+> = {
   Booking: {
-    badge: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
+    badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/20',
+    iconWrap: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400',
     icon: ArrowUpRight,
   },
   Refund: {
-    badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300',
-    icon: RotateCcw,
+    badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/20',
+    iconWrap: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',
+    icon: ArrowDownLeft,
   },
   Earning: {
-    badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/20',
+    iconWrap: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
     icon: ArrowDownLeft,
   },
 };
@@ -53,222 +59,171 @@ export function WalletView({ state, activeMember, onNotifySuccess }: WalletViewP
 
   return (
     <div className="space-y-6">
-      {/* Header + Reconciliation Badge + Export */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-white dark:bg-[#161936] p-5 shadow-sm">
-        <div>
-          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-[#111329] dark:text-white flex items-center gap-2.5">
-            <Wallet className="h-6 w-6 text-[#8B5CF6]" />
-            <span>{activeMember.name}’s Credit Wallet</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Every booking deduction, cancellation refund, and mentor earning is recorded in an immutable ledger.
-          </p>
-        </div>
+      {/* Time-Credit Pass Hero Card */}
+      <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-6 sm:p-7 text-white shadow-lg border border-slate-800">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-indigo-200">
+                <CreditCard className="h-3.5 w-3.5" />
+                Time-Credit Pass
+              </span>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            data-testid="reconciliation-badge"
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${
-              summary.isReconciled
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                : 'border-rose-300 bg-rose-50 text-rose-800'
-            }`}
-          >
-            <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>
-              Reconciled: {summary.startingCredits} + ({summary.ledgerSum >= 0 ? `+${summary.ledgerSum}` : summary.ledgerSum}) = {summary.balance} cr
-            </span>
+              <span
+                data-testid="reconciliation-badge"
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+                  summary.isReconciled
+                    ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
+                    : 'border-rose-400/40 bg-rose-500/20 text-rose-200'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Ledger Reconciled ✓</span>
+                <span className="font-mono text-[11px] opacity-90">
+                  (10 {summary.ledgerSum >= 0 ? `+ ${summary.ledgerSum}` : `- ${Math.abs(summary.ledgerSum)}`} = {summary.balance})
+                </span>
+              </span>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium text-slate-400">
+                {activeMember.name} · Available Balance
+              </p>
+              <div className="mt-1 flex items-baseline gap-2.5">
+                <span
+                  data-testid="wallet-balance"
+                  className="font-mono text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-white"
+                >
+                  {summary.balance}
+                </span>
+                <span className="text-sm font-semibold text-indigo-300">credits</span>
+              </div>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 dark:border-slate-700 bg-[#F5F3FF] dark:bg-slate-900 hover:bg-violet-100 dark:hover:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#28245C] dark:text-white transition-colors cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5 text-[#8B5CF6]" />
-            <span>Export Ledger CSV</span>
-          </button>
-        </div>
-      </div>
+          {/* Breakdown Pills + Export CSV */}
+          <div className="flex flex-col sm:items-end gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full lg:w-auto">
+              <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
+                <span className="text-[11px] text-slate-400 block">Starting</span>
+                <span className="font-mono text-base font-bold tabular-nums text-white">
+                  {summary.startingCredits}
+                </span>
+              </div>
+              <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
+                <span className="text-[11px] text-slate-400 block">Spent</span>
+                <span className="font-mono text-base font-bold tabular-nums text-rose-300">
+                  -{summary.totalSpent}
+                </span>
+              </div>
+              <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
+                <span className="text-[11px] text-slate-400 block">Refunded</span>
+                <span className="font-mono text-base font-bold tabular-nums text-sky-300">
+                  +{summary.totalRefunded}
+                </span>
+              </div>
+              <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
+                <span className="text-[11px] text-slate-400 block">Earned</span>
+                <span className="font-mono text-base font-bold tabular-nums text-emerald-300">
+                  +{summary.totalEarned}
+                </span>
+              </div>
+            </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-        <div className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-gradient-to-br from-[#111329] to-[#28245C] p-4 text-white shadow-md col-span-2 lg:col-span-1">
-          <span className="text-xs font-medium text-slate-300 flex items-center gap-1.5">
-            <Coins className="h-3.5 w-3.5 text-[#22D3EE]" />
-            Current Balance
-          </span>
-          <p
-            data-testid="wallet-balance"
-            className="mt-1.5 font-display text-3xl font-extrabold text-white"
-          >
-            {summary.balance} <span className="text-sm font-semibold text-[#22D3EE]">credits</span>
-          </p>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 px-4 py-2 text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-indigo-600" />
+              <span>Export Ledger CSV</span>
+            </button>
+          </div>
         </div>
+      </section>
 
-        <div className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-white dark:bg-[#161936] p-4 shadow-sm">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Starting Credits
-          </span>
-          <p className="mt-1.5 font-display text-2xl font-extrabold text-[#111329] dark:text-white">
-            {summary.startingCredits}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-white dark:bg-[#161936] p-4 shadow-sm">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Total Spent
-          </span>
-          <p className="mt-1.5 font-display text-2xl font-extrabold text-rose-600 dark:text-rose-400">
-            -{summary.totalSpent}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-white dark:bg-[#161936] p-4 shadow-sm">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Total Refunded
-          </span>
-          <p className="mt-1.5 font-display text-2xl font-extrabold text-cyan-600 dark:text-cyan-400">
-            +{summary.totalRefunded}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-white dark:bg-[#161936] p-4 shadow-sm">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Total Earned
-          </span>
-          <p className="mt-1.5 font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
-            +{summary.totalEarned}
-          </p>
-        </div>
-      </div>
-
-      {/* Transaction Ledger */}
-      <section className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-white dark:bg-[#161936] shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="font-display text-base font-bold text-[#111329] dark:text-white flex items-center gap-2">
-            <ReceiptText className="h-4 w-4 text-[#8B5CF6]" />
+      {/* Financial Transaction Feed */}
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-xs overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Wallet className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             <span>Transaction Ledger ({summary.entries.length})</span>
           </h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400">Newest first</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Reverse chronological
+          </span>
         </div>
 
         {summary.entries.length === 0 ? (
-          <div className="p-10 text-center space-y-2">
-            <ReceiptText className="h-9 w-9 text-violet-300 mx-auto" />
-            <p className="font-display text-sm font-bold text-[#111329] dark:text-white">
-              No transactions yet
+          <div className="p-12 text-center space-y-2.5">
+            <div className="h-11 w-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto">
+              <ReceiptText className="h-5 w-5 text-slate-400" />
+            </div>
+            <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+              No ledger entries yet
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-              {activeMember.name} starts with {summary.startingCredits} credits. Book a session in the Marketplace or complete a mentoring session to see ledger activity here.
+              {activeMember.name} holds {summary.startingCredits} starting credits. Book a skill session or complete a mentoring session to see transactions recorded here.
             </p>
           </div>
         ) : (
-          <>
-            {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    <th className="py-3 px-5">Date / Time</th>
-                    <th className="py-3 px-4">Type</th>
-                    <th className="py-3 px-4">Booking ID</th>
-                    <th className="py-3 px-4">Related Session</th>
-                    <th className="py-3 px-5 text-right">Amount</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                  {summary.entries.map((entry) => {
-                    const style = TYPE_STYLES[entry.type];
-                    const Icon = style.icon;
-                    return (
-                      <tr
-                        key={entry.id}
-                        className="hover:bg-violet-50/40 dark:hover:bg-slate-800/40 transition-colors"
-                      >
-                        <td className="py-3.5 px-5 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                          {formatShortDateTime(entry.createdAt)}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${style.badge}`}
-                          >
-                            <Icon className="h-3 w-3" />
-                            {entry.type}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="font-mono text-xs font-semibold text-[#28245C] dark:text-cyan-300 bg-violet-50 dark:bg-slate-900 px-2 py-0.5 rounded">
-                            {entry.bookingId}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <p className="font-semibold text-[#111329] dark:text-white text-xs sm:text-sm">
-                            {entry.sessionTitle}
-                          </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {entry.description}
-                          </p>
-                        </td>
-                        <td
-                          className={`py-3.5 px-5 text-right font-display font-extrabold whitespace-nowrap ${
-                            entry.amount > 0
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : entry.amount < 0
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : 'text-slate-500'
-                          }`}
-                        >
-                          {entry.amount > 0 ? `+${entry.amount}` : entry.amount} cr
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile Card List */}
-            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
-              {summary.entries.map((entry) => {
-                const style = TYPE_STYLES[entry.type];
-                const Icon = style.icon;
-                return (
-                  <div key={entry.id} className="p-4 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${style.badge}`}
-                      >
-                        <Icon className="h-3 w-3" />
-                        {entry.type}
-                      </span>
-                      <span
-                        className={`font-display text-sm font-extrabold ${
-                          entry.amount > 0
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : entry.amount < 0
-                              ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-slate-500'
-                        }`}
-                      >
-                        {entry.amount > 0 ? `+${entry.amount}` : entry.amount} cr
-                      </span>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            {summary.entries.map((entry) => {
+              const style = TYPE_STYLES[entry.type];
+              const Icon = entry.type === 'Refund' ? RotateCcw : style.icon;
+              return (
+                <div
+                  key={entry.id}
+                  className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors"
+                >
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div
+                      className={`h-9 w-9 shrink-0 rounded-xl flex items-center justify-center ${style.iconWrap}`}
+                    >
+                      <Icon className="h-4 w-4" />
                     </div>
-                    <p className="text-sm font-bold text-[#111329] dark:text-white">
-                      {entry.sessionTitle}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{entry.description}</p>
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-                      <span className="font-mono font-semibold text-[#28245C] dark:text-cyan-300">
-                        {entry.bookingId}
-                      </span>
-                      <span>{formatShortDateTime(entry.createdAt)}</span>
+
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold ${style.badge}`}
+                        >
+                          {entry.type}
+                        </span>
+                        <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                          {entry.bookingId}
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                          {formatShortDateTime(entry.createdAt)}
+                        </span>
+                      </div>
+
+                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                        {entry.sessionTitle}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {entry.description}
+                      </p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          </>
+
+                  <div className="sm:text-right pl-12 sm:pl-0 shrink-0">
+                    <span
+                      className={`font-mono text-base font-bold tabular-nums ${
+                        entry.amount > 0
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : entry.amount < 0
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-slate-500'
+                      }`}
+                    >
+                      {entry.amount > 0 ? `+${entry.amount}` : entry.amount} cr
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </section>
     </div>

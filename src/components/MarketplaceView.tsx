@@ -4,21 +4,25 @@ import {
   SlidersHorizontal,
   Star,
   Clock,
-  Coins,
-  Calendar,
-  Sparkles,
   ArrowUpDown,
+  ArrowRight,
+  BadgeCheck,
+  Sparkles,
   Lock,
   BookOpen,
+  CalendarClock,
   Wallet,
-  CalendarCheck2,
-  GraduationCap,
 } from 'lucide-react';
-import type { Member, SkillCategory, SkillLevel, SkillOffer, SkillSwapState } from '../types/skillswap';
+import type {
+  Member,
+  SkillCategory,
+  SkillLevel,
+  SkillOffer,
+  SkillSwapState,
+} from '../types/skillswap';
 import {
   CATEGORIES,
   LEVELS,
-  MAX_ACTIVE_BOOKINGS,
   getOpenFutureSlotsCount,
   getRecommendedOffers,
 } from '../core/skillSwapEngine';
@@ -30,24 +34,50 @@ interface MarketplaceViewProps {
   state: SkillSwapState;
   activeMember: Member;
   activeBalance: number;
-  activeBookingsCount: number;
-  mentorCompletedCount: number;
   onOpenBooking: (offer: SkillOffer) => void;
   onNavigateTab: (tab: NavTab) => void;
 }
 
+const CATEGORY_THEME: Record<
+  SkillCategory,
+  { bar: string; pill: string }
+> = {
+  Programming: {
+    bar: 'bg-indigo-500',
+    pill: 'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/20',
+  },
+  Design: {
+    bar: 'bg-pink-500',
+    pill: 'bg-pink-50 text-pink-700 border-pink-200/80 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/20',
+  },
+  Languages: {
+    bar: 'bg-sky-500',
+    pill: 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/20',
+  },
+  Music: {
+    bar: 'bg-violet-500',
+    pill: 'bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/20',
+  },
+  Academics: {
+    bar: 'bg-amber-500',
+    pill: 'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/20',
+  },
+  'Data & AI': {
+    bar: 'bg-emerald-500',
+    pill: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/20',
+  },
+};
+
 const LEVEL_STYLES: Record<SkillLevel, string> = {
-  Beginner: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
-  Intermediate: 'bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300',
-  Advanced: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+  Beginner: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  Intermediate: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
+  Advanced: 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300',
 };
 
 export function MarketplaceView({
   state,
   activeMember,
   activeBalance,
-  activeBookingsCount,
-  mentorCompletedCount,
   onOpenBooking,
   onNavigateTab,
 }: MarketplaceViewProps) {
@@ -64,9 +94,18 @@ export function MarketplaceView({
     return map;
   }, [state.members]);
 
+  const totalOpenSlots = useMemo(
+    () =>
+      state.offers.reduce(
+        (sum, offer) => sum + getOpenFutureSlotsCount(offer, state.bookings, now),
+        0
+      ),
+    [state.offers, state.bookings, now]
+  );
+
   const { offers: recommendedOffers, basedOnCategories } = useMemo(
     () => getRecommendedOffers(state, activeMember.id, now),
-    [state, activeMember.id]
+    [state, activeMember.id, now]
   );
 
   const filteredOffers = useMemo(() => {
@@ -108,116 +147,110 @@ export function MarketplaceView({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Welcome & Dashboard Overview Hero */}
-      <section className="relative overflow-hidden rounded-2xl nexus-hero-bg p-5 sm:p-7 text-white shadow-lg">
-
-        <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-[#22D3EE]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Peer Skill Exchange &amp; Time-Credit Platform</span>
+    <div className="space-y-5">
+      {/* Compact Hero / Overview Strip */}
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] px-5 py-4 sm:px-6 sm:py-5 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-400/25 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                <Sparkles className="h-3 w-3" />
+                Peer Skill Exchange
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Signed in as <strong className="text-slate-800 dark:text-slate-200">{activeMember.name}</strong>
+              </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Welcome back, {activeMember.name}
+            <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Teach an hour. Learn an hour.
             </h1>
-            <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
-              {activeMember.bio} Teach one hour, earn time credits, and learn any skill from peers across campus.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Book 1-on-1 peer mentoring sessions with time credits — every credit tracked cleanly in your ledger.
             </p>
           </div>
 
-          {/* Overview KPIs */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+          {/* 3-Stat Live Strip */}
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-3.5 py-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <BookOpen className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span className="truncate">Available Offers</span>
+              </div>
+              <p className="mt-0.5 font-mono text-lg sm:text-xl font-bold tabular-nums text-slate-900 dark:text-white">
+                {state.offers.length}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-3.5 py-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <CalendarClock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span className="truncate">Open Slots</span>
+              </div>
+              <p className="mt-0.5 font-mono text-lg sm:text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                {totalOpenSlots}
+              </p>
+            </div>
+
             <button
               type="button"
               onClick={() => onNavigateTab('wallet')}
-              className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 p-3 text-left transition-colors cursor-pointer"
+              className="rounded-xl border border-indigo-200/80 dark:border-indigo-500/25 bg-indigo-50/60 dark:bg-indigo-500/10 px-3.5 py-2.5 text-left hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors cursor-pointer"
             >
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
-                <Wallet className="h-3.5 w-3.5 text-[#22D3EE]" />
-                <span>Balance</span>
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+                <Wallet className="h-3.5 w-3.5" />
+                <span className="truncate">Wallet Balance</span>
               </div>
-              <p className="mt-1 font-display text-xl font-extrabold">{activeBalance} cr</p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigateTab('sessions')}
-              className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 p-3 text-left transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
-                <CalendarCheck2 className="h-3.5 w-3.5 text-[#22D3EE]" />
-                <span>Active</span>
-              </div>
-              <p className="mt-1 font-display text-xl font-extrabold">
-                {activeBookingsCount}/{MAX_ACTIVE_BOOKINGS}
+              <p className="mt-0.5 font-mono text-lg sm:text-xl font-bold tabular-nums text-indigo-700 dark:text-indigo-300">
+                {activeBalance} cr
               </p>
             </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigateTab('mentor')}
-              className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 p-3 text-left transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
-                <GraduationCap className="h-3.5 w-3.5 text-[#22D3EE]" />
-                <span>Taught</span>
-              </div>
-              <p className="mt-1 font-display text-xl font-extrabold">{mentorCompletedCount}</p>
-            </button>
-
-            <div className="rounded-xl bg-white/10 border border-white/15 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
-                <BookOpen className="h-3.5 w-3.5 text-[#22D3EE]" />
-                <span>Offers</span>
-              </div>
-              <p className="mt-1 font-display text-xl font-extrabold">{state.offers.length}</p>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Recommended for You Strip */}
+      {/* Recommended for You Quick-Picks Strip */}
       {recommendedOffers.length > 0 && (
-        <section className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-white/85 dark:bg-[#161936]/90 p-4 sm:p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] px-4 py-3.5 sm:px-5 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#8B5CF6]" />
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#111329] dark:text-white">
+              <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="font-display text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                 Recommended for You
               </h2>
             </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
               {basedOnCategories.length > 0
-                ? `Based on your bookings in ${basedOnCategories.slice(0, 2).join(' & ')}`
-                : 'Top-rated open sessions to get started'}
+                ? `Matched from your bookings in ${basedOnCategories.slice(0, 2).join(' & ')}`
+                : 'Top-rated open sessions'}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {recommendedOffers.map((offer) => {
               const mentor = mentorMap.get(offer.mentorId);
               const openSlots = getOpenFutureSlotsCount(offer, state.bookings, now);
               return (
                 <div
                   key={offer.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-violet-100 dark:border-slate-700/80 bg-[#F5F3FF]/70 dark:bg-slate-900/70 p-3 hover:border-[#8B5CF6]/60 transition-colors"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 px-3.5 py-2.5 hover:border-indigo-300 dark:hover:border-indigo-500/40 transition-colors"
                 >
                   <div className="min-w-0">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B5CF6] dark:text-[#22D3EE]">
-                      {offer.category} · {offer.creditCost} cr
-                    </span>
-                    <p className="text-xs sm:text-sm font-bold text-[#111329] dark:text-white truncate">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span>{offer.category}</span>
+                      <span>·</span>
+                      <span className="font-mono">{offer.creditCost} cr</span>
+                    </div>
+                    <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                       {offer.title}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      {mentor?.name} · {openSlots} open slot{openSlots === 1 ? '' : 's'}
+                      {mentor?.name} · {openSlots} open
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onOpenBooking(offer)}
-                    className="shrink-0 rounded-lg bg-[#8B5CF6] hover:bg-violet-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
+                    className="shrink-0 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-600 dark:hover:bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
                   >
                     Book
                   </button>
@@ -228,9 +261,9 @@ export function MarketplaceView({
         </section>
       )}
 
-      {/* Search, Filters & Sort Controls */}
-      <section className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-white dark:bg-[#161936] p-4 sm:p-5 shadow-sm space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+      {/* Unified Floating Toolbar Card: Search, Filters & Sort */}
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           {/* Search */}
           <div className="md:col-span-5 relative">
             <label htmlFor="marketplace-search" className="sr-only">
@@ -242,32 +275,30 @@ export function MarketplaceView({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by skill title or mentor name..."
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F5F3FF]/60 dark:bg-slate-900 pl-10 pr-4 py-2.5 text-sm text-[#111329] dark:text-white placeholder:text-slate-400 focus:border-[#8B5CF6] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/20"
+              placeholder="Search skills or mentors..."
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900 pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 transition-colors"
             />
           </div>
 
           {/* Category Filter */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-3 relative">
             <label htmlFor="category-filter" className="sr-only">
               Filter by category
             </label>
-            <div className="relative">
-              <SlidersHorizontal className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <select
-                id="category-filter"
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value as 'All' | SkillCategory)}
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F5F3FF]/60 dark:bg-slate-900 pl-9 pr-3 py-2.5 text-sm font-medium text-[#111329] dark:text-white focus:border-[#8B5CF6] focus:outline-none cursor-pointer"
-              >
-                <option value="All">All Categories</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SlidersHorizontal className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              id="category-filter"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value as 'All' | SkillCategory)}
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900 pl-9 pr-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 cursor-pointer"
+            >
+              <option value="All">All Categories</option>
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Level Filter */}
@@ -279,7 +310,7 @@ export function MarketplaceView({
               id="level-filter"
               value={selectedLevel}
               onChange={(e) => setSelectedLevel(e.target.value as 'All' | SkillLevel)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F5F3FF]/60 dark:bg-slate-900 px-3 py-2.5 text-sm font-medium text-[#111329] dark:text-white focus:border-[#8B5CF6] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 cursor-pointer"
             >
               <option value="All">All Levels</option>
               {LEVELS.map((lvl) => (
@@ -291,57 +322,58 @@ export function MarketplaceView({
           </div>
 
           {/* Sort */}
-          <div className="md:col-span-2">
+          <div className="md:col-span-2 relative">
             <label htmlFor="sort-offers" className="sr-only">
               Sort offers
             </label>
-            <div className="relative">
-              <ArrowUpDown className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <select
-                id="sort-offers"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F5F3FF]/60 dark:bg-slate-900 pl-9 pr-3 py-2.5 text-sm font-medium text-[#111329] dark:text-white focus:border-[#8B5CF6] focus:outline-none cursor-pointer"
-              >
-                <option value="rating-desc">Rating: High → Low</option>
-                <option value="cost-asc">Cost: Low → High</option>
-                <option value="cost-desc">Cost: High → Low</option>
-              </select>
-            </div>
+            <ArrowUpDown className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              id="sort-offers"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900 pl-9 pr-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 cursor-pointer"
+            >
+              <option value="rating-desc">Rating: High → Low</option>
+              <option value="cost-asc">Cost: Low → High</option>
+              <option value="cost-desc">Cost: High → Low</option>
+            </select>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-0.5">
           <span>
-            Showing <strong className="text-[#111329] dark:text-white">{filteredOffers.length}</strong> of{' '}
-            {state.offers.length} skill offers
+            Showing{' '}
+            <strong className="font-mono text-slate-900 dark:text-white">
+              {filteredOffers.length}
+            </strong>{' '}
+            of <span className="font-mono">{state.offers.length}</span> skill offers
           </span>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
-              className="font-semibold text-[#8B5CF6] hover:underline cursor-pointer"
+              className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
             >
-              Clear search &amp; filters
+              Clear filters
             </button>
           )}
         </div>
       </section>
 
-      {/* Offers Grid */}
+      {/* Skill Offers Grid */}
       {filteredOffers.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-violet-300 dark:border-slate-700 bg-white dark:bg-[#161936] p-12 text-center space-y-3">
-          <Search className="h-10 w-10 text-violet-400 mx-auto" />
-          <h3 className="font-display text-lg font-bold text-[#111329] dark:text-white">
+        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111827] p-12 text-center space-y-3">
+          <Search className="h-9 w-9 text-slate-400 mx-auto" />
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
             No matching skill offers found
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Try clearing your search or switching category and difficulty filters to explore all available peer sessions.
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            Adjust your search query or clear your category and difficulty filters to see all peer sessions.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="rounded-xl bg-[#8B5CF6] hover:bg-violet-700 px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
+            className="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
           >
             Reset Filters
           </button>
@@ -353,120 +385,138 @@ export function MarketplaceView({
             const openSlots = getOpenFutureSlotsCount(offer, state.bookings, now);
             const isFullyBooked = openSlots === 0;
             const isOwnOffer = offer.mentorId === activeMember.id;
+            const theme = CATEGORY_THEME[offer.category];
 
             return (
               <article
                 key={offer.id}
-                className={`group flex flex-col justify-between rounded-2xl border bg-white dark:bg-[#161936] p-5 shadow-sm transition-shadow duration-150 hover:shadow-md ${
+                className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white dark:bg-[#111827] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
                   isFullyBooked
                     ? 'border-slate-200 dark:border-slate-800 opacity-90'
-                    : 'border-violet-200/80 dark:border-slate-800 hover:border-[#8B5CF6]/60'
+                    : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300/80 dark:hover:border-indigo-500/40'
                 }`}
               >
-                <div>
-                  {/* Top Badges */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-lg bg-violet-100 dark:bg-violet-950/70 px-2.5 py-1 text-[11px] font-bold text-[#28245C] dark:text-violet-300">
-                        {offer.category}
-                      </span>
-                      <span
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${LEVEL_STYLES[offer.level]}`}
-                      >
-                        {offer.level}
-                      </span>
-                    </div>
+                {/* Thin Category Top Accent Bar */}
+                <div className={`h-1 w-full ${theme.bar}`} />
 
-                    <span className="inline-flex items-center gap-1 rounded-xl bg-[#111329] dark:bg-slate-900 px-2.5 py-1 text-xs font-extrabold text-[#22D3EE] shrink-0">
-                      <Coins className="h-3.5 w-3.5" />
-                      {offer.creditCost} cr
-                    </span>
-                  </div>
-
-                  {/* Title & Description */}
-                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111329] dark:text-white leading-snug group-hover:text-[#8B5CF6] transition-colors">
-                    {offer.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
-                    {offer.description}
-                  </p>
-
-                  {/* Mentor Row */}
-                  <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="p-5 flex-1 flex flex-col">
+                  {/* Mentor Header + Star Rating */}
+                  <div className="flex items-center justify-between gap-2 mb-3.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className={`h-8 w-8 shrink-0 rounded-lg bg-gradient-to-br ${mentor?.avatarColor ?? 'from-slate-500 to-slate-700'} flex items-center justify-center text-xs font-bold text-white`}
+                        className={`h-9 w-9 shrink-0 rounded-full bg-gradient-to-br ${mentor?.avatarColor ?? 'from-slate-600 to-slate-800'} flex items-center justify-center text-xs font-bold text-white ring-2 ring-slate-100 dark:ring-slate-800`}
                         aria-hidden="true"
                       >
                         {mentor?.initials ?? 'M'}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#111329] dark:text-white truncate">
-                          {mentor?.name ?? 'Unknown Mentor'}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="flex items-center gap-1">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {mentor?.name ?? 'Unknown Mentor'}
+                          </p>
+                          <BadgeCheck
+                            className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0"
+                            aria-label="Verified peer mentor"
+                          />
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           {isOwnOffer ? (
-                            <span className="font-semibold text-[#8B5CF6] dark:text-[#22D3EE]">
+                            <span className="font-semibold text-indigo-600 dark:text-indigo-400">
                               Your Offer
                             </span>
                           ) : (
-                            'Peer Mentor'
+                            mentor?.role ?? 'Peer Mentor'
                           )}
                         </p>
                       </div>
                     </div>
 
-                    {/* Rating */}
-                    <div className="flex items-center gap-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 px-2 py-1 shrink-0">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                      <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
+                    <div className="inline-flex items-center gap-1 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 px-2 py-1 shrink-0">
+                      <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                      <span className="font-mono text-xs font-bold tabular-nums text-amber-900 dark:text-amber-300">
                         {offer.ratingCount > 0 ? offer.averageRating.toFixed(1) : 'New'}
                       </span>
-                      <span className="text-[11px] text-amber-700/80 dark:text-amber-400/80">
+                      <span className="font-mono text-[11px] text-amber-700/80 dark:text-amber-400/75">
                         ({offer.ratingCount})
                       </span>
                     </div>
                   </div>
-                </div>
 
-                {/* Footer Metadata & Action */}
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
-                    <span className="inline-flex items-center gap-1.5 font-medium">
-                      <Clock className="h-3.5 w-3.5 text-[#8B5CF6]" />
-                      {offer.duration} min
+                  {/* Category + Title + Description */}
+                  <div className="mb-3">
+                    <span
+                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold mb-2 ${theme.pill}`}
+                    >
+                      {offer.category}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                      {offer.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      {offer.description}
+                    </p>
+                  </div>
+
+                  {/* Metadata Pills: Level, Duration, Live Slot Status */}
+                  <div className="mt-auto pt-3 flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${LEVEL_STYLES[offer.level]}`}
+                    >
+                      {offer.level}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                      <Clock className="h-3 w-3 text-slate-500" />
+                      {offer.duration}m
                     </span>
 
                     {isFullyBooked ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 dark:bg-rose-950/60 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 ml-auto">
                         <Lock className="h-3 w-3" />
                         Fully Booked
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                        <Calendar className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 ml-auto">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                        </span>
                         {openSlots} open slot{openSlots === 1 ? '' : 's'}
                       </span>
                     )}
+                  </div>
+                </div>
+
+                {/* Clean Card Footer */}
+                <div className="border-t border-slate-100 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-900/40 px-5 py-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      Session Fee
+                    </span>
+                    <span className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                      {offer.creditCost} credit{offer.creditCost === 1 ? '' : 's'}
+                    </span>
                   </div>
 
                   <button
                     type="button"
                     disabled={isFullyBooked}
                     onClick={() => onOpenBooking(offer)}
-                    className={`w-full rounded-xl py-2.5 px-4 text-xs sm:text-sm font-bold transition-all ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                       isFullyBooked
-                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                        ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-500 cursor-not-allowed'
                         : isOwnOffer
-                          ? 'border border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-950/30 text-[#28245C] dark:text-violet-200 hover:bg-violet-100 dark:hover:bg-violet-900/40 cursor-pointer'
-                          : 'bg-gradient-to-r from-[#8B5CF6] to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white shadow-sm shadow-violet-500/20 cursor-pointer'
+                          ? 'border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 cursor-pointer'
+                          : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs cursor-pointer'
                     }`}
                   >
-                    {isFullyBooked
-                      ? 'Fully Booked'
-                      : isOwnOffer
-                        ? 'Book Session (Your Offer)'
-                        : 'Book Session'}
+                    <span>
+                      {isFullyBooked
+                        ? 'Fully Booked'
+                        : isOwnOffer
+                          ? 'Your Offer'
+                          : 'Book Session'}
+                    </span>
+                    {!isFullyBooked && <ArrowRight className="h-3.5 w-3.5" />}
                   </button>
                 </div>
               </article>

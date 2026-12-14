@@ -76,7 +76,6 @@ export function App() {
   const activeBookingsCount = getActiveLearnerBookings(state, activeMember.id).length;
   const mentorBookings = getMentorBookings(state, activeMember.id);
   const mentorActionableCount = mentorBookings.filter((b) => b.status === 'Booked').length;
-  const mentorCompletedCount = mentorBookings.filter((b) => b.status === 'Completed').length;
 
   const bookingOffer: SkillOffer | null =
     state.offers.find((o) => o.id === bookingOfferId) ?? null;
@@ -155,7 +154,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F3FF] dark:bg-[#0B0D1F] text-[#111329] dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-slate-100">
       <Header
         state={state}
         activeMember={activeMember}
@@ -174,14 +173,12 @@ export function App() {
         balance={activeBalance}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {activeTab === 'marketplace' && (
           <MarketplaceView
             state={state}
             activeMember={activeMember}
             activeBalance={activeBalance}
-            activeBookingsCount={activeBookingsCount}
-            mentorCompletedCount={mentorCompletedCount}
             onOpenBooking={(offer) => setBookingOfferId(offer.id)}
             onNavigateTab={setActiveTab}
           />
@@ -215,13 +212,13 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-violet-200/70 dark:border-slate-800 bg-white/70 dark:bg-[#111329]/80 py-4 px-4 sm:px-6 lg:px-8">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] py-4 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>
-            <strong className="text-[#111329] dark:text-white">SkillSwap</strong> · Exchange Skills. Share Knowledge. Grow Together.
+            <strong className="text-slate-900 dark:text-white">SkillSwap</strong> · Exchange Skills. Share Knowledge. Grow Together.
           </span>
-          <span className="font-semibold text-[#28245C] dark:text-cyan-300">
-            Roll No: 2601040093 · LocalStorage Persisted
+          <span className="font-mono font-semibold text-slate-700 dark:text-indigo-300">
+            Roll No: 2601040093
           </span>
         </div>
       </footer>
@@ -246,20 +243,20 @@ export function App() {
           aria-modal="true"
           aria-labelledby="reset-dialog-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-[#161936] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
-              <div className="rounded-xl bg-rose-100 dark:bg-rose-950/60 p-2.5 text-rose-600 dark:text-rose-400 shrink-0">
+              <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 p-2.5 text-rose-600 dark:text-rose-400 shrink-0">
                 <RotateCcw className="h-5 w-5" />
               </div>
               <div>
                 <h2
                   id="reset-dialog-title"
-                  className="font-display text-lg font-bold text-[#111329] dark:text-white"
+                  className="font-display text-lg font-bold text-slate-900 dark:text-white"
                 >
                   Reset Demo Data?
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  This will clear your localStorage changes and restore the 5 demo members, 14 skill offers, and pre-seeded bookings with fresh timestamps relative to now.
+                  Clears localStorage changes and restores the 5 demo members, 14 skill offers, and pre-seeded bookings with fresh timestamps relative to now.
                 </p>
               </div>
             </div>
@@ -274,7 +271,7 @@ export function App() {
               <button
                 type="button"
                 onClick={handleConfirmReset}
-                className="rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-bold text-white shadow-sm cursor-pointer"
+                className="rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-bold text-white shadow-xs cursor-pointer"
               >
                 Yes, Reset Demo Data
               </button>
@@ -286,11 +283,12 @@ export function App() {
       {/* Global Toast */}
       {toast && (
         <div
+          key={toast.id}
           role={toast.type === 'error' ? 'alert' : 'status'}
-          className={`fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-50 flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-xl transition-all ${
+          className={`animate-toast-in fixed bottom-5 right-4 left-4 sm:left-auto sm:max-w-md z-50 flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-xl ${
             toast.type === 'success'
-              ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/95 dark:text-emerald-100'
-              : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700 dark:bg-rose-950/95 dark:text-rose-100'
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-700/70 dark:bg-emerald-950/95 dark:text-emerald-100'
+              : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-700/70 dark:bg-rose-950/95 dark:text-rose-100'
           }`}
         >
           {toast.type === 'success' ? (
@@ -303,7 +301,7 @@ export function App() {
             type="button"
             onClick={() => setToast(null)}
             aria-label="Dismiss notification"
-            className="opacity-70 hover:opacity-100 cursor-pointer shrink-0"
+            className="opacity-60 hover:opacity-100 cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
