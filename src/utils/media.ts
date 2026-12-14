@@ -1,4 +1,4 @@
-import type { SkillCategory } from '../types/skillswap';
+import type { SkillCategory, SkillOffer } from '../types/skillswap';
 
 export const HERO_IMAGE = {
   src: '/images/hero-collab.jpg',
@@ -32,14 +32,14 @@ export const HERO_CAROUSEL_SLIDES: HeroSlide[] = [
     caption: 'Practical guidance from verified campus mentors',
   },
   {
-    src: '/images/cat-programming.jpg',
-    alt: 'Developer coding TypeScript and React on a laptop',
+    src: '/images/offer-lady-tech-1.jpg',
+    alt: 'Female software engineer writing code on a MacBook in a tech studio',
     tag: 'Programming & Web',
     caption: 'TypeScript, React, Next.js & backend architecture',
   },
   {
-    src: '/images/cat-design.jpg',
-    alt: 'Designer creating UI wireframes on a stylus tablet and laptop',
+    src: '/images/offer-ux-desk.jpg',
+    alt: 'Designers sketching mobile app wireframes beside a laptop',
     tag: 'Design & UX',
     caption: 'Figma systems, wireframing & portfolio critiques',
   },
@@ -69,6 +69,14 @@ export function getMemberAvatarUrl(memberId: string): string {
   return MENTOR_AVATARS[memberId] ?? '';
 }
 
+export const FEMALE_MENTOR_IDS = new Set([
+  'm-meera',
+  'm-priya',
+  'm-ananya',
+  'm-neha',
+  'm-kavya',
+]);
+
 export const CATEGORY_THUMBNAILS: Record<
   SkillCategory,
   { src: string; alt: string }
@@ -78,8 +86,8 @@ export const CATEGORY_THUMBNAILS: Record<
     alt: 'Developer writing clean code on a laptop',
   },
   Design: {
-    src: '/images/cat-design.jpg',
-    alt: 'Designer creating digital interface layouts in a modern studio',
+    src: '/images/offer-ux-desk.jpg',
+    alt: 'UX wireframes and digital design prototypes on a studio desk',
   },
   Languages: {
     src: '/images/cat-languages.jpg',
@@ -95,9 +103,134 @@ export const CATEGORY_THUMBNAILS: Record<
   },
   'Data & AI': {
     src: '/images/cat-data-ai.jpg',
-    alt: 'Data scientist analyzing charts and models on a computer',
+    alt: 'Data analytics dashboard and metrics on a laptop screen',
   },
 };
+
+export const FEMALE_CATEGORY_THUMBNAILS: Record<
+  SkillCategory,
+  { src: string; alt: string }
+> = {
+  Programming: {
+    src: '/images/offer-lady-tech-1.jpg',
+    alt: 'Female developer coding on a laptop in a modern workspace',
+  },
+  Design: {
+    src: '/images/offer-mobile-ux.jpg',
+    alt: 'Woman testing mobile UX wireframes on a smartphone and MacBook',
+  },
+  Languages: {
+    src: '/images/offer-lady-speaking.jpg',
+    alt: 'Woman presenting communication skills on stage',
+  },
+  Music: {
+    src: '/images/how-learn.jpg',
+    alt: 'Female student practicing and learning in a studio lounge',
+  },
+  Academics: {
+    src: '/images/cat-academics.jpg',
+    alt: 'Female student studying mathematics and notes at a sunlit desk',
+  },
+  'Data & AI': {
+    src: '/images/offer-lady-ai.jpg',
+    alt: 'Female AI engineer analyzing models on a laptop',
+  },
+};
+
+const OFFER_THUMBNAILS: Record<string, { src: string; alt: string }> = {
+  'off-1': {
+    src: '/images/cat-programming.jpg',
+    alt: 'Developer coding TypeScript and React state architecture on a laptop',
+  },
+  'off-2': {
+    src: '/images/cat-data-ai.jpg',
+    alt: 'SQL query analytics dashboard displayed on a laptop',
+  },
+  'off-3': {
+    src: '/images/hero-workshop.jpg',
+    alt: 'Software architects reviewing microservices diagrams on a laptop',
+  },
+  'off-4': {
+    src: '/images/offer-ux-desk.jpg',
+    alt: 'UI systems and Figma component wireframes sketched on a design desk',
+  },
+  'off-5': {
+    src: '/images/offer-mobile-ux.jpg',
+    alt: 'Mobile UX designer reviewing responsive screens on phone and laptop',
+  },
+  'off-6': {
+    src: '/images/offer-lady-collab.jpg',
+    alt: 'Two women practicing conversational Spanish together',
+  },
+  'off-7': {
+    src: '/images/hero-mentoring.jpg',
+    alt: 'Mentor walking through Python data pipelines on a laptop',
+  },
+  'off-8': {
+    src: '/images/cat-music.jpg',
+    alt: 'Student playing acoustic guitar chords in a studio',
+  },
+  'off-9': {
+    src: '/images/how-exchange.jpg',
+    alt: 'Students solving discrete math and graph theory problems together',
+  },
+  'off-10': {
+    src: '/images/offer-lady-tech-1.jpg',
+    alt: 'Female developer building Tailwind CSS responsive layouts on MacBook',
+  },
+  'off-11': {
+    src: '/images/offer-lady-ai.jpg',
+    alt: 'Female AI builder crafting prompt engineering workflows on laptop',
+  },
+  'off-12': {
+    src: '/images/offer-lady-speaking.jpg',
+    alt: 'Woman delivering a public speaking presentation on stage',
+  },
+  'off-13': {
+    src: '/images/cat-music.jpg',
+    alt: 'Musician practicing ear training and chord progressions on guitar',
+  },
+  'off-14': {
+    src: '/images/cat-academics.jpg',
+    alt: 'Student writing linear algebra notes beside a laptop',
+  },
+  'off-15': {
+    src: '/images/cat-design.jpg',
+    alt: 'Developer building full-stack web applications at a studio desk',
+  },
+  'off-16': {
+    src: '/images/cat-data-ai.jpg',
+    alt: 'Applied machine learning evaluation metrics on computer monitor',
+  },
+  'off-17': {
+    src: '/images/offer-lady-tech-2.jpg',
+    alt: 'Female design mentor reviewing portfolio case studies on laptop',
+  },
+  'off-18': {
+    src: '/images/how-share.jpg',
+    alt: 'Developers pairing on Docker and CI/CD workflows',
+  },
+  'off-19': {
+    src: '/images/cat-academics.jpg',
+    alt: 'Algorithms and dynamic programming study notes on desk',
+  },
+  'off-20': {
+    src: '/images/cat-languages.jpg',
+    alt: 'Students practicing technical interview communication in seminar room',
+  },
+};
+
+export function getOfferThumbnail(
+  offer: Pick<SkillOffer, 'id' | 'mentorId' | 'category'>
+): { src: string; alt: string } {
+  if (OFFER_THUMBNAILS[offer.id]) {
+    return OFFER_THUMBNAILS[offer.id];
+  }
+  if (FEMALE_MENTOR_IDS.has(offer.mentorId)) {
+    return FEMALE_CATEGORY_THUMBNAILS[offer.category];
+  }
+  return CATEGORY_THUMBNAILS[offer.category];
+}
 
 export const HOW_IT_WORKS_IMAGES = {
   share: {

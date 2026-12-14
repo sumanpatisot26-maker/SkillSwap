@@ -33,7 +33,7 @@ import {
   getOpenFutureSlotsCount,
   getRecommendedOffers,
 } from '../core/skillSwapEngine';
-import { CATEGORY_THUMBNAILS } from '../utils/media';
+import { getOfferThumbnail } from '../utils/media';
 import { SmartImage } from './SmartImage';
 import { MentorAvatar } from './MentorAvatar';
 
@@ -397,7 +397,7 @@ export function MarketplaceView({
             const isOwnOffer = offer.mentorId === activeMember.id;
             const meta = CATEGORY_META[offer.category];
             const CategoryIcon = meta.icon;
-            const thumb = CATEGORY_THUMBNAILS[offer.category];
+            const thumb = getOfferThumbnail(offer);
 
             return (
               <article
