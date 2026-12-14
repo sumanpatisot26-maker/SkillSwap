@@ -20,18 +20,26 @@ describe('Real-Time Analytics & Achievement Badges', () => {
 
     expect(stats.completedExchanges).toBe(0);
     expect(stats.completedSessions).toBe(0);
-    expect(stats.activeMentors).toBe(11);
+    expect(stats.activeMentors).toBe(24);
     // Meera (3+3=6) + Kabir (2+1+1=4) = 10 credits committed in active bookings
     expect(stats.totalCreditsExchanged).toBe(10);
     expect(stats.settledMentorCredits).toBe(0);
 
     const puneMentors = getBestMentorsByLocation(state, 'Pune', NOW);
-    expect(puneMentors.map((m) => m.member.location)).toEqual(['Pune', 'Pune']);
-    expect(puneMentors[0].member.id).toBe('m-vikram');
+    expect(puneMentors).toHaveLength(4);
+    expect(puneMentors.map((m) => m.member.location)).toEqual(['Pune', 'Pune', 'Pune', 'Pune']);
 
-    const blrMentors = getBestMentorsByLocation(state, 'Bengaluru', NOW);
-    expect(blrMentors.map((m) => m.member.location)).toEqual(['Bengaluru', 'Bengaluru']);
-    expect(blrMentors[0].member.id).toBe('m-ananya');
+    const chennaiMentors = getBestMentorsByLocation(state, 'Chennai', NOW);
+    expect(chennaiMentors).toHaveLength(4);
+    expect(chennaiMentors.map((m) => m.member.location)).toEqual(['Chennai', 'Chennai', 'Chennai', 'Chennai']);
+
+    const mumbaiMentors = getBestMentorsByLocation(state, 'Mumbai', NOW);
+    expect(mumbaiMentors).toHaveLength(4);
+
+    // Ensure Pune, Chennai, and Mumbai have completely distinct mentors
+    const puneIds = new Set(puneMentors.map((m) => m.member.id));
+    expect(chennaiMentors.some((m) => puneIds.has(m.member.id))).toBe(false);
+    expect(mumbaiMentors.some((m) => puneIds.has(m.member.id))).toBe(false);
 
     const activity = getRecentLearningActivity(state);
     expect(activity.recentBookingsCount).toBe(5);

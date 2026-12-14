@@ -16,10 +16,10 @@ const NOW = 1_765_700_000_000;
 const HOUR_MS = 60 * 60 * 1000;
 
 describe('SkillSwap Engine & Business Rules', () => {
-  it('initializes 11 demo members across 6 cities, 20 offers, and exact starting ledger balances', () => {
+  it('initializes 24 demo members across 6 cities, 33 offers, and exact starting ledger balances', () => {
     const state = createInitialState(NOW);
-    expect(state.members).toHaveLength(11);
-    expect(state.offers).toHaveLength(20);
+    expect(state.members).toHaveLength(24);
+    expect(state.offers).toHaveLength(33);
 
     // Exact expected balances: Aarav=10, Meera=4, Kabir=6, Rohan=10, Priya=10, and 10 for regional mentors
     expect(getMemberBalance(state, 'm-aarav')).toBe(10);
@@ -215,7 +215,7 @@ describe('SkillSwap Engine & Business Rules', () => {
     );
     expect(validOffer.ok).toBe(true);
     if (validOffer.ok) {
-      expect(validOffer.state.offers).toHaveLength(21);
+      expect(validOffer.state.offers).toHaveLength(34);
     }
   });
 });

@@ -63,6 +63,19 @@ export const MENTOR_AVATARS: Record<string, string> = {
   'm-ishaan': '/images/mentor-ishaan.jpg',
   'm-siddharth': '/images/mentor-siddharth.jpg',
   'm-kavya': '/images/mentor-kavya.jpg',
+  'm-tanvi': '/images/mentor-tanvi.jpg',
+  'm-omkar': '/images/mentor-omkar.jpg',
+  'm-karthik': '/images/mentor-karthik.jpg',
+  'm-divya': '/images/mentor-divya.jpg',
+  'm-rhea': '/images/mentor-rhea.jpg',
+  'm-arjun': '/images/mentor-arjun.jpg',
+  'm-nandini': '/images/mentor-nandini.jpg',
+  'm-yash': '/images/mentor-yash.jpg',
+  'm-harsha': '/images/mentor-harsha.jpg',
+  'm-swathi': '/images/mentor-swathi.jpg',
+  'm-pranav': '/images/mentor-pranav.jpg',
+  'm-lakshmi': '/images/mentor-lakshmi.jpg',
+  'm-shruti': '/images/mentor-shruti.jpg',
 };
 
 export function getMemberAvatarUrl(memberId: string): string {
@@ -75,6 +88,13 @@ export const FEMALE_MENTOR_IDS = new Set([
   'm-ananya',
   'm-neha',
   'm-kavya',
+  'm-tanvi',
+  'm-divya',
+  'm-rhea',
+  'm-nandini',
+  'm-swathi',
+  'm-lakshmi',
+  'm-shruti',
 ]);
 
 export const CATEGORY_THUMBNAILS: Record<
@@ -217,6 +237,58 @@ const OFFER_THUMBNAILS: Record<string, { src: string; alt: string }> = {
   'off-20': {
     src: '/images/cat-languages.jpg',
     alt: 'Students practicing technical interview communication in seminar room',
+  },
+  'off-21': {
+    src: '/images/offer-lady-tech-1.jpg',
+    alt: 'Female frontend engineer inspecting ARIA patterns and accessibility code',
+  },
+  'off-22': {
+    src: '/images/cat-programming.jpg',
+    alt: 'Backend developer writing Node.js REST API security code',
+  },
+  'off-23': {
+    src: '/images/hero-workshop.jpg',
+    alt: 'Cloud engineers reviewing Kubernetes deployment topology on laptop',
+  },
+  'off-24': {
+    src: '/images/cat-data-ai.jpg',
+    alt: 'Product analytics retention funnel dashboard on laptop',
+  },
+  'off-25': {
+    src: '/images/offer-mobile-ux.jpg',
+    alt: 'Female designer testing Figma microinteractions on mobile device',
+  },
+  'off-26': {
+    src: '/images/hero-mentoring.jpg',
+    alt: 'Mentor walking through financial modeling spreadsheets on laptop',
+  },
+  'off-27': {
+    src: '/images/offer-lady-ai.jpg',
+    alt: 'Female AI engineer building RAG pipelines on laptop',
+  },
+  'off-28': {
+    src: '/images/cat-music.jpg',
+    alt: 'Guitarist practicing fingerstyle patterns in music room',
+  },
+  'off-29': {
+    src: '/images/how-share.jpg',
+    alt: 'Backend mentor reviewing Java Spring Boot microservices over laptops',
+  },
+  'off-30': {
+    src: '/images/offer-lady-collab.jpg',
+    alt: 'Two women practicing conversational German dialogues together',
+  },
+  'off-31': {
+    src: '/images/hero-collab.jpg',
+    alt: 'Peers practicing contemporary music arrangements together',
+  },
+  'off-32': {
+    src: '/images/offer-lady-tech-2.jpg',
+    alt: 'Female AI mentor demonstrating computer vision models on laptop',
+  },
+  'off-33': {
+    src: '/images/offer-ux-desk.jpg',
+    alt: 'Design thinking research sticky notes and user interview sketches',
   },
 };
 
