@@ -17,7 +17,25 @@ export interface AchievementBadge {
   title: string;
   description: string;
   progressLabel: string;
+  progressPercent: number;
   unlocked: boolean;
+}
+
+export interface LearningActivitySummary {
+  recentCompletedCount: number;
+  recentBookingsCount: number;
+  creditsEarnedTotal: number;
+  creditsSpentTotal: number;
+  items: Array<{
+    id: string;
+    kind: 'Completed' | 'Booked' | 'Cancelled' | 'Earning' | 'Refund';
+    title: string;
+    subtitle: string;
+    actorName: string;
+    bookingId: string;
+    credits: number;
+    timestamp: number;
+  }>;
 }
 
 /**
@@ -31,10 +49,8 @@ export function getPlatformImpactStats(state: SkillSwapState): PlatformImpactSta
   const uniqueCompletedSkills = new Set(completedBookings.map((b) => b.offerId)).size;
   const totalCompletedMinutes = completedBookings.reduce((sum, b) => sum + b.duration, 0);
 
-  // Active mentors = distinct members who currently have at least one published skill offer
   const activeMentors = new Set(state.offers.map((o) => o.mentorId)).size;
 
-  // Total credits exchanged across non-cancelled bookings (booked + completed volume)
   const totalCreditsExchanged = state.bookings
     .filter((b) => b.status !== 'Cancelled')
     .reduce((sum, b) => sum + b.creditCost, 0);
@@ -82,12 +98,15 @@ export function getMemberAchievements(
       .map((entry) => entry.member.id)
   );
 
+  const topMentorUnlocked = completedAsMentor >= 1 && topThreeIds.has(memberId);
+
   return [
     {
       id: 'first-session',
       title: 'First Session Completed',
       description: 'Complete your first peer session as a learner or mentor.',
       progressLabel: `${Math.min(totalCompleted, 1)}/1 completed`,
+      progressPercent: totalCompleted >= 1 ? 100 : 0,
       unlocked: totalCompleted >= 1,
     },
     {
@@ -95,24 +114,107 @@ export function getMemberAchievements(
       title: 'Knowledge Sharer',
       description: 'Publish at least 1 skill offer on the Mentor Desk.',
       progressLabel: `${publishedOffersCount} offer${publishedOffersCount === 1 ? '' : 's'} live`,
+      progressPercent: publishedOffersCount >= 1 ? 100 : 0,
       unlocked: publishedOffersCount >= 1,
     },
     {
       id: 'top-mentor',
       title: 'Top Mentor',
       description: 'Rank in the Top 3 mentors with at least 1 completed session.',
-      progressLabel:
-        completedAsMentor >= 1 && topThreeIds.has(memberId)
-          ? `${completedAsMentor} taught · Top 3`
-          : `${completedAsMentor}/1 taught`,
-      unlocked: completedAsMentor >= 1 && topThreeIds.has(memberId),
+      progressLabel: topMentorUnlocked
+        ? `${completedAsMentor} taught · Top 3`
+        : `${completedAsMentor}/1 taught`,
+      progressPercent: topMentorUnlocked ? 100 : 0,
+      unlocked: topMentorUnlocked,
     },
     {
       id: 'active-learner',
       title: 'Active Learner',
       description: 'Book 2 or more active or completed learning sessions.',
       progressLabel: `${Math.min(learnerEngagedBookings, 2)}/2 sessions`,
+      progressPercent: Math.min(100, Math.round((learnerEngagedBookings / 2) * 100)),
       unlocked: learnerEngagedBookings >= 2,
     },
   ];
+}
+
+/**
+ * Builds a real-time Learning & Mentor Activity summary from actual bookings and ledger entries.
+ */
+export function getRecentLearningActivity(state: SkillSwapState): LearningActivitySummary {
+  const memberName = (id: string) =>
+    state.members.find((m) => m.id === id)?.name ?? 'Member';
+
+  const recentCompletedCount = state.bookings.filter((b) => b.status === 'Completed').length;
+  const recentBookingsCount = state.bookings.filter((b) => b.status === 'Booked').length;
+  const creditsEarnedTotal = state.ledger
+    .filter((e) => e.type === 'Earning')
+    .reduce((sum, e) => sum + e.amount, 0);
+  const creditsSpentTotal = state.ledger
+    .filter((e) => e.type === 'Booking')
+    .reduce((sum, e) => sum + Math.abs(e.amount), 0);
+
+  const items: LearningActivitySummary['items'] = [];
+
+  for (const b of state.bookings) {
+    if (b.status === 'Completed' && b.completedAt) {
+      items.push({
+        id: `act-comp-${b.id}`,
+        kind: 'Completed',
+        title: b.skillTitle,
+        subtitle: `${memberName(b.mentorId)} mentored ${memberName(b.learnerId)}`,
+        actorName: memberName(b.mentorId),
+        bookingId: b.id,
+        credits: b.creditCost,
+        timestamp: b.completedAt,
+      });
+    } else if (b.status === 'Cancelled' && b.cancelledAt) {
+      items.push({
+        id: `act-canc-${b.id}`,
+        kind: 'Cancelled',
+        title: b.skillTitle,
+        subtitle: `${memberName(b.learnerId)} cancelled · +${b.refundAmount ?? 0} cr refunded`,
+        actorName: memberName(b.learnerId),
+        bookingId: b.id,
+        credits: b.refundAmount ?? 0,
+        timestamp: b.cancelledAt,
+      });
+    } else {
+      items.push({
+        id: `act-book-${b.id}`,
+        kind: 'Booked',
+        title: b.skillTitle,
+        subtitle: `${memberName(b.learnerId)} booked with ${memberName(b.mentorId)}`,
+        actorName: memberName(b.learnerId),
+        bookingId: b.id,
+        credits: -b.creditCost,
+        timestamp: b.createdAt,
+      });
+    }
+  }
+
+  for (const e of state.ledger) {
+    if (e.type === 'Earning') {
+      items.push({
+        id: `act-earn-${e.id}`,
+        kind: 'Earning',
+        title: e.sessionTitle,
+        subtitle: `${memberName(e.memberId)} earned mentor credits`,
+        actorName: memberName(e.memberId),
+        bookingId: e.bookingId,
+        credits: e.amount,
+        timestamp: e.createdAt,
+      });
+    }
+  }
+
+  items.sort((a, b) => b.timestamp - a.timestamp);
+
+  return {
+    recentCompletedCount,
+    recentBookingsCount,
+    creditsEarnedTotal,
+    creditsSpentTotal,
+    items: items.slice(0, 8),
+  };
 }

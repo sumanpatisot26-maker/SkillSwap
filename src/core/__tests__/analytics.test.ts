@@ -4,7 +4,11 @@ import {
   completeBooking,
   createInitialState,
 } from '../skillSwapEngine';
-import { getMemberAchievements, getPlatformImpactStats } from '../analytics';
+import {
+  getMemberAchievements,
+  getPlatformImpactStats,
+  getRecentLearningActivity,
+} from '../analytics';
 
 const NOW = 1_765_700_000_000;
 
@@ -19,6 +23,12 @@ describe('Real-Time Analytics & Achievement Badges', () => {
     // Meera (3+3=6) + Kabir (2+1+1=4) = 10 credits committed in active bookings
     expect(stats.totalCreditsExchanged).toBe(10);
     expect(stats.settledMentorCredits).toBe(0);
+
+    const activity = getRecentLearningActivity(state);
+    expect(activity.recentBookingsCount).toBe(5);
+    expect(activity.recentCompletedCount).toBe(0);
+    expect(activity.creditsSpentTotal).toBe(10);
+    expect(activity.items.length).toBeGreaterThanOrEqual(5);
   });
 
   it('unlocks First Session Completed, Top Mentor, and Active Learner dynamically on real actions', () => {

@@ -16,8 +16,10 @@ import {
   resetDemoData,
   saveState,
 } from './core/skillSwapEngine';
+import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { NavigationTabs, type NavTab } from './components/NavigationTabs';
+import { DashboardView } from './components/DashboardView';
 import { MarketplaceView } from './components/MarketplaceView';
 import { BookingModal } from './components/BookingModal';
 import { WalletView } from './components/WalletView';
@@ -33,12 +35,13 @@ interface ToastState {
 
 export function App() {
   const [state, setState] = useState<SkillSwapState>(() => loadState());
-  const [activeTab, setActiveTab] = useState<NavTab>('marketplace');
+  const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [bookingOfferId, setBookingOfferId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoStep, setDemoStep] = useState(0);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -152,102 +155,128 @@ export function App() {
     setState(fresh);
     setShowResetConfirm(false);
     setBookingOfferId(null);
-    setActiveTab('marketplace');
+    setActiveTab('dashboard');
     showToast('success', 'Demo data restored to fresh initial state.');
   };
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-slate-100">
-      <Header
-        state={state}
-        activeMember={activeMember}
-        activeBalance={activeBalance}
-        darkMode={darkMode}
-        demoOpen={demoOpen}
-        onToggleDarkMode={() => setDarkMode((d) => !d)}
-        onSelectMember={handleSelectMember}
-        onToggleDemo={() => {
-          setDemoOpen((open) => {
-            if (!open) {
-              setDemoStep(0);
-              setActiveTab('marketplace');
-            }
-            return !open;
-          });
-        }}
-      />
+  const startDemo = () => {
+    setDemoStep(0);
+    setDemoOpen(true);
+    setActiveTab('marketplace');
+  };
 
-      <NavigationTabs
+  return (
+    <div className="min-h-screen flex bg-[#F5F3FF] dark:bg-[#100D27] text-[#100D27] dark:text-white">
+      <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        activeMember={activeMember}
+        activeBalance={activeBalance}
         activeBookingsCount={activeBookingsCount}
         mentorActionableCount={mentorActionableCount}
-        balance={activeBalance}
+        offersCount={state.offers.length}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+        onStartDemo={startDemo}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {activeTab === 'marketplace' && (
-          <MarketplaceView
-            state={state}
-            activeMember={activeMember}
-            activeBalance={activeBalance}
-            onOpenBooking={(offer) => setBookingOfferId(offer.id)}
-            onNavigateTab={setActiveTab}
-            onStartDemo={() => {
-              setDemoStep(0);
-              setDemoOpen(true);
-            }}
-          />
-        )}
+      <div className="flex-1 flex flex-col min-w-0">
+        <Header
+          state={state}
+          activeMember={activeMember}
+          activeBalance={activeBalance}
+          darkMode={darkMode}
+          demoOpen={demoOpen}
+          onToggleDarkMode={() => setDarkMode((d) => !d)}
+          onSelectMember={handleSelectMember}
+          onToggleDemo={() => {
+            if (demoOpen) {
+              setDemoOpen(false);
+            } else {
+              startDemo();
+            }
+          }}
+          onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+        />
 
-        {activeTab === 'wallet' && (
-          <WalletView
-            state={state}
-            activeMember={activeMember}
-            onNotifySuccess={(msg) => showToast('success', msg)}
-          />
-        )}
+        <NavigationTabs
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          activeBookingsCount={activeBookingsCount}
+          mentorActionableCount={mentorActionableCount}
+          balance={activeBalance}
+        />
 
-        {activeTab === 'sessions' && (
-          <MySessionsView
-            state={state}
-            activeMember={activeMember}
-            onCancelBooking={handleCancelBooking}
-            onRateBooking={handleRateBooking}
-            onGoToMarketplace={() => setActiveTab('marketplace')}
-          />
-        )}
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {activeTab === 'dashboard' && (
+            <DashboardView
+              state={state}
+              activeMember={activeMember}
+              activeBalance={activeBalance}
+              activeBookingsCount={activeBookingsCount}
+              onNavigateTab={setActiveTab}
+              onStartDemo={startDemo}
+            />
+          )}
 
-        {activeTab === 'mentor' && (
-          <MentorDeskView
-            state={state}
-            activeMember={activeMember}
-            onCreateOffer={handleCreateOffer}
-            onCompleteBooking={handleCompleteBooking}
-          />
-        )}
-      </main>
+          {activeTab === 'marketplace' && (
+            <MarketplaceView
+              state={state}
+              activeMember={activeMember}
+              activeBalance={activeBalance}
+              onOpenBooking={(offer) => setBookingOfferId(offer.id)}
+            />
+          )}
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] py-3.5 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span>
-            <strong className="text-slate-900 dark:text-white">SkillSwap</strong> · Exchange Skills. Share Knowledge. Grow Together.
-          </span>
-          <div className="flex items-center gap-4">
-            <span className="font-mono font-semibold text-slate-700 dark:text-indigo-300">
-              Roll No: 2601040093
+          {activeTab === 'wallet' && (
+            <WalletView
+              state={state}
+              activeMember={activeMember}
+              onNotifySuccess={(msg) => showToast('success', msg)}
+            />
+          )}
+
+          {activeTab === 'sessions' && (
+            <MySessionsView
+              state={state}
+              activeMember={activeMember}
+              onCancelBooking={handleCancelBooking}
+              onRateBooking={handleRateBooking}
+              onGoToMarketplace={() => setActiveTab('marketplace')}
+            />
+          )}
+
+          {activeTab === 'mentor' && (
+            <MentorDeskView
+              state={state}
+              activeMember={activeMember}
+              onCreateOffer={handleCreateOffer}
+              onCompleteBooking={handleCompleteBooking}
+            />
+          )}
+        </main>
+
+        <footer className="border-t border-violet-200/80 dark:border-[#241044] bg-white/80 dark:bg-[#100D27]/90 py-3.5 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#C4B5FD]/75">
+            <span>
+              <strong className="text-[#100D27] dark:text-white">SkillSwap</strong> · Exchange Skills. Share Knowledge. Grow Together.
             </span>
-            <button
-              type="button"
-              onClick={() => setShowResetConfirm(true)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 underline-offset-4 hover:underline transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-3 w-3" />
-              <span>Reset Demo Data</span>
-            </button>
+            <div className="flex items-center gap-4">
+              <span className="font-mono font-semibold text-[#7138F5] dark:text-[#22D3EE]">
+                Roll No: 2601040093
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowResetConfirm(true)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-[#C4B5FD]/75 dark:hover:text-rose-400 underline-offset-4 hover:underline transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset Demo Data</span>
+              </button>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       {/* Booking Modal */}
       <BookingModal
@@ -264,12 +293,12 @@ export function App() {
       {/* Reset Demo Confirmation Modal */}
       {showResetConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#100D27]/75 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-dialog-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-violet-200 dark:border-[#7138F5]/40 bg-white dark:bg-[#191236] p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
               <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 p-2.5 text-rose-600 dark:text-rose-400 shrink-0">
                 <RotateCcw className="h-5 w-5" />
@@ -277,11 +306,11 @@ export function App() {
               <div>
                 <h2
                   id="reset-dialog-title"
-                  className="font-display text-lg font-bold text-slate-900 dark:text-white"
+                  className="font-display text-lg font-bold text-[#100D27] dark:text-white"
                 >
                   Reset Demo Data?
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/80 mt-1 leading-relaxed">
                   Clears localStorage changes and restores the 5 demo members, 14 skill offers, and pre-seeded bookings with fresh timestamps relative to now.
                 </p>
               </div>
@@ -290,7 +319,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(false)}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="rounded-xl border border-slate-300 dark:border-[#241044] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#C4B5FD] hover:bg-slate-100 dark:hover:bg-[#241044] cursor-pointer"
               >
                 Cancel
               </button>
@@ -324,8 +353,8 @@ export function App() {
           role={toast.type === 'error' ? 'alert' : 'status'}
           className={`animate-toast-in fixed bottom-5 right-4 left-4 sm:left-auto sm:max-w-md z-50 flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-xl ${
             toast.type === 'success'
-              ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-700/70 dark:bg-emerald-950/95 dark:text-emerald-100'
-              : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-700/70 dark:bg-rose-950/95 dark:text-rose-100'
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-600/60 dark:bg-emerald-950/95 dark:text-emerald-100'
+              : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-600/60 dark:bg-rose-950/95 dark:text-rose-100'
           }`}
         >
           {toast.type === 'success' ? (
