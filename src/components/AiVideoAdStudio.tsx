@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Play,
   Pause,
@@ -84,12 +84,15 @@ export function AiVideoAdStudio({
   const [isPlaying, setIsPlaying] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [captionsEnabled, setCaptionsEnabled] = useState(true);
-  const [elapsedSec, setElapsedSec] = useState(0);
+  const [activeSceneIndex, setActiveSceneIndex] = useState(0);
+  const [displaySec, setDisplaySec] = useState(0);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imageCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
   const spokenSceneRef = useRef<string | null>(null);
+  const sceneElapsedRef = useRef(0);
+  const sceneSpeechDoneRef = useRef(true);
 
   const deck = useMemo(
     () =>
@@ -102,22 +105,15 @@ export function AiVideoAdStudio({
     [state, selectedLocation, adCategory, activeMember.id]
   );
 
-  // Determine active scene and local progress (0..1)
-  const { activeScene, sceneProgress } = useMemo(() => {
-    const clamped = Math.min(Math.max(elapsedSec, 0), deck.totalDurationSec - 0.01);
-    let acc = 0;
-    for (const scene of deck.scenes) {
-      if (clamped < acc + scene.durationSec) {
-        return {
-          activeScene: scene,
-          sceneProgress: (clamped - acc) / scene.durationSec,
-        };
-      }
-      acc += scene.durationSec;
-    }
-    const last = deck.scenes[deck.scenes.length - 1];
-    return { activeScene: last, sceneProgress: 1 };
-  }, [elapsedSec, deck]);
+  const activeScene = deck.scenes[activeSceneIndex] ?? deck.scenes[0];
+
+  const getSceneOffsetSec = useCallback(
+    (idx: number) =>
+      deck.scenes
+        .slice(0, idx)
+        .reduce((sum, s) => sum + s.durationSec, 0),
+    [deck.scenes]
+  );
 
   // Preload all scene backgrounds & mentor avatars
   useEffect(() => {
@@ -134,40 +130,27 @@ export function AiVideoAdStudio({
     });
   }, [deck]);
 
-  // Playback timer
-  useEffect(() => {
-    if (!isPlaying) return;
-    let last = performance.now();
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
-      setElapsedSec((prev) => {
-        const next = prev + dt;
-        if (next >= deck.totalDurationSec) {
-          return 0; // Seamless ad loop
-        }
-        return next;
-      });
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, deck.totalDurationSec]);
-
-  // Synchronized AI Voiceover per scene
+  // Synchronized AI Voiceover per scene (never truncated mid-sentence)
   useEffect(() => {
     if (!isPlaying || !voiceEnabled) {
       spokenSceneRef.current = null;
+      sceneSpeechDoneRef.current = true;
       stopSpeaking();
       return;
     }
     const key = `${deck.targetLocation}-${deck.targetCategory}-${activeScene.id}`;
     if (spokenSceneRef.current === key) return;
     spokenSceneRef.current = key;
-    speakText(activeScene.narration, { rate: 1.04 });
+    sceneSpeechDoneRef.current = false;
+    const ok = speakText(activeScene.narration, {
+      rate: 1.0,
+      onEnd: () => {
+        sceneSpeechDoneRef.current = true;
+      },
+    });
+    if (!ok) {
+      sceneSpeechDoneRef.current = true;
+    }
   }, [isPlaying, voiceEnabled, activeScene, deck.targetLocation, deck.targetCategory]);
 
   // Clean up speech on unmount
@@ -175,210 +158,273 @@ export function AiVideoAdStudio({
     return () => stopSpeaking();
   }, []);
 
-  // Render crisp 1280x720 HD video frame onto HTML5 canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  // Direct zero-lag canvas renderer (avoids 60fps React state re-renders)
+  const drawFrame = useCallback(
+    (sceneProgress: number) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-    const W = 1280;
-    const H = 720;
+      const W = 1280;
+      const H = 720;
 
-    // 1. Studio base background gradient
-    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, '#100D27');
-    bgGrad.addColorStop(0.55, '#241044');
-    bgGrad.addColorStop(1, '#150F2E');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
+      // 1. Studio base background gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#100D27');
+      bgGrad.addColorStop(0.55, '#241044');
+      bgGrad.addColorStop(1, '#150F2E');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
 
-    // 2. Background photography with smooth Ken Burns zoom/pan
-    const bgImg = imageCacheRef.current.get(activeScene.backgroundSrc);
-    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
-      const scale = 1.04 + sceneProgress * 0.08;
-      const drawW = W * scale;
-      const drawH = H * scale;
-      const offsetX = -((drawW - W) * (0.35 + sceneProgress * 0.3));
-      const offsetY = -((drawH - H) * 0.5);
-      ctx.save();
-      ctx.globalAlpha = 0.62;
-      ctx.drawImage(bgImg, offsetX, offsetY, drawW, drawH);
-      ctx.restore();
-    }
-
-    // 3. Editorial dark purple gradient overlay for high legibility
-    const scrim = ctx.createLinearGradient(0, 0, W, H);
-    scrim.addColorStop(0, 'rgba(16, 13, 39, 0.92)');
-    scrim.addColorStop(0.55, 'rgba(24, 16, 54, 0.72)');
-    scrim.addColorStop(1, 'rgba(16, 13, 39, 0.88)');
-    ctx.fillStyle = scrim;
-    ctx.fillRect(0, 0, W, H);
-
-    // 4. Decorative neon purple & cyan studio glow blobs
-    const glow1 = ctx.createRadialGradient(220, 140, 10, 220, 140, 360);
-    glow1.addColorStop(0, 'rgba(113, 56, 245, 0.38)');
-    glow1.addColorStop(1, 'rgba(113, 56, 245, 0)');
-    ctx.fillStyle = glow1;
-    ctx.fillRect(0, 0, W, H);
-
-    const glow2 = ctx.createRadialGradient(1040, 560, 10, 1040, 560, 340);
-    glow2.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
-    glow2.addColorStop(1, 'rgba(34, 211, 238, 0)');
-    ctx.fillStyle = glow2;
-    ctx.fillRect(0, 0, W, H);
-
-    // 5. Top brand bar inside video frame
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-    drawRoundedRect(ctx, 56, 44, 290, 44, 22);
-    ctx.fill();
-    ctx.font = '700 18px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillStyle = '#22D3EE';
-    ctx.fillText('SKILLSWAP · AI PROMO AD', 78, 72);
-
-    ctx.fillStyle = 'rgba(16, 13, 39, 0.85)';
-    drawRoundedRect(ctx, W - 290, 44, 234, 44, 22);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.font = '700 17px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('Roll No: 2601040093', W - 266, 72);
-
-    // 6. Eyebrow Pill
-    ctx.fillStyle = activeScene.accentHex;
-    drawRoundedRect(ctx, 56, 162, 420, 38, 19);
-    ctx.fill();
-    ctx.font = '800 16px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillStyle = activeScene.accentHex === '#22D3EE' ? '#100D27' : '#FFFFFF';
-    ctx.fillText(activeScene.eyebrow.slice(0, 44), 76, 187);
-
-    // 7. Main Kinetic Headline & Subheadline
-    const textMaxW = activeScene.mentor ? 680 : 980;
-    ctx.font = '800 54px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillStyle = '#FFFFFF';
-    const headlineLines = wrapLines(ctx, activeScene.headline, textMaxW, 3);
-    headlineLines.forEach((line, idx) => {
-      ctx.fillText(line, 56, 266 + idx * 66);
-    });
-
-    const subY = 266 + headlineLines.length * 66 + 18;
-    ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillStyle = '#C4B5FD';
-    const subLines = wrapLines(ctx, activeScene.subheadline, textMaxW, 2);
-    subLines.forEach((line, idx) => {
-      ctx.fillText(line, 56, subY + idx * 36);
-    });
-
-    // 8. Metric Badge + CTA pill at bottom left
-    const pillY = 534;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-    drawRoundedRect(ctx, 56, pillY, 370, 52, 16);
-    ctx.fill();
-    ctx.font = '700 20px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#22D3EE';
-    ctx.fillText(activeScene.badgeText.slice(0, 32), 76, pillY + 33);
-
-    const ctaGrad = ctx.createLinearGradient(446, pillY, 720, pillY + 52);
-    ctaGrad.addColorStop(0, '#7138F5');
-    ctaGrad.addColorStop(1, '#9333EA');
-    ctx.fillStyle = ctaGrad;
-    drawRoundedRect(ctx, 446, pillY, 310, 52, 16);
-    ctx.fill();
-    ctx.font = '800 20px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(`${activeScene.ctaLabel.slice(0, 24)} →`, 468, pillY + 33);
-
-    // 9. Spotlight Mentor Portrait Card on Right (when scene features a mentor)
-    if (activeScene.mentor) {
-      const cardX = 830;
-      const cardY = 170;
-      const cardW = 390;
-      const cardH = 420;
-
-      ctx.fillStyle = 'rgba(21, 15, 46, 0.88)';
-      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 28);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(196, 181, 253, 0.35)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      const avatarImg = activeScene.mentorAvatarSrc
-        ? imageCacheRef.current.get(activeScene.mentorAvatarSrc)
-        : undefined;
-
-      const cx = cardX + cardW / 2;
-      const cy = cardY + 135;
-      const radius = 84;
-
-      // Glowing ring
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
-      ctx.fillStyle = activeScene.accentHex;
-      ctx.fill();
-
-      if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+      // 2. Background photography with smooth Ken Burns zoom/pan
+      const bgImg = imageCacheRef.current.get(activeScene.backgroundSrc);
+      if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+        const scale = 1.04 + sceneProgress * 0.08;
+        const drawW = W * scale;
+        const drawH = H * scale;
+        const offsetX = -((drawW - W) * (0.35 + sceneProgress * 0.3));
+        const offsetY = -((drawH - H) * 0.5);
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(avatarImg, cx - radius, cy - radius, radius * 2, radius * 2);
+        ctx.globalAlpha = 0.62;
+        ctx.drawImage(bgImg, offsetX, offsetY, drawW, drawH);
         ctx.restore();
-      } else {
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#7138F5';
+      }
+
+      // 3. Editorial dark purple gradient overlay for high legibility
+      const scrim = ctx.createLinearGradient(0, 0, W, H);
+      scrim.addColorStop(0, 'rgba(16, 13, 39, 0.92)');
+      scrim.addColorStop(0.55, 'rgba(24, 16, 54, 0.72)');
+      scrim.addColorStop(1, 'rgba(16, 13, 39, 0.88)');
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 0, W, H);
+
+      // 4. Decorative neon purple & cyan studio glow blobs
+      const glow1 = ctx.createRadialGradient(220, 140, 10, 220, 140, 360);
+      glow1.addColorStop(0, 'rgba(113, 56, 245, 0.38)');
+      glow1.addColorStop(1, 'rgba(113, 56, 245, 0)');
+      ctx.fillStyle = glow1;
+      ctx.fillRect(0, 0, W, H);
+
+      const glow2 = ctx.createRadialGradient(1040, 560, 10, 1040, 560, 340);
+      glow2.addColorStop(0, 'rgba(255, 191, 69, 0.22)');
+      glow2.addColorStop(1, 'rgba(255, 191, 69, 0)');
+      ctx.fillStyle = glow2;
+      ctx.fillRect(0, 0, W, H);
+
+      // 5. Top brand bar inside video frame
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      drawRoundedRect(ctx, 56, 44, 290, 44, 22);
+      ctx.fill();
+      ctx.font = '700 18px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillStyle = '#FFBF45';
+      ctx.fillText('SKILLSWAP · AI PROMO AD', 78, 72);
+
+      ctx.fillStyle = 'rgba(16, 13, 39, 0.85)';
+      drawRoundedRect(ctx, W - 290, 44, 234, 44, 22);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 191, 69, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.font = '700 17px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('Roll No: 2601040093', W - 266, 72);
+
+      // 6. Eyebrow Pill
+      ctx.fillStyle = activeScene.accentHex;
+      drawRoundedRect(ctx, 56, 162, 420, 38, 19);
+      ctx.fill();
+      ctx.font = '800 16px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillStyle = activeScene.accentHex === '#22D3EE' ? '#100D27' : '#FFFFFF';
+      ctx.fillText(activeScene.eyebrow.slice(0, 44), 76, 187);
+
+      // 7. Main Kinetic Headline & Subheadline
+      const textMaxW = activeScene.mentor ? 680 : 980;
+      ctx.font = '800 54px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      const headlineLines = wrapLines(ctx, activeScene.headline, textMaxW, 3);
+      headlineLines.forEach((line, idx) => {
+        ctx.fillText(line, 56, 266 + idx * 66);
+      });
+
+      const subY = 266 + headlineLines.length * 66 + 18;
+      ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillStyle = '#C4B5FD';
+      const subLines = wrapLines(ctx, activeScene.subheadline, textMaxW, 2);
+      subLines.forEach((line, idx) => {
+        ctx.fillText(line, 56, subY + idx * 36);
+      });
+
+      // 8. Metric Badge + CTA pill at bottom left
+      const pillY = 534;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      drawRoundedRect(ctx, 56, pillY, 370, 52, 16);
+      ctx.fill();
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#FFBF45';
+      ctx.fillText(activeScene.badgeText.slice(0, 32), 76, pillY + 33);
+
+      const ctaGrad = ctx.createLinearGradient(446, pillY, 720, pillY + 52);
+      ctaGrad.addColorStop(0, '#FFBF45');
+      ctaGrad.addColorStop(1, '#F59E0B');
+      ctx.fillStyle = ctaGrad;
+      drawRoundedRect(ctx, 446, pillY, 310, 52, 16);
+      ctx.fill();
+      ctx.font = '800 20px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillStyle = '#1B0D36';
+      ctx.fillText(`${activeScene.ctaLabel.slice(0, 24)} →`, 468, pillY + 33);
+
+      // 9. Spotlight Mentor Portrait Card on Right
+      if (activeScene.mentor) {
+        const cardX = 830;
+        const cardY = 170;
+        const cardW = 390;
+        const cardH = 420;
+
+        ctx.fillStyle = 'rgba(21, 15, 46, 0.88)';
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 28);
         ctx.fill();
-        ctx.font = '800 44px "Plus Jakarta Sans", system-ui, sans-serif';
-        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = 'rgba(255, 191, 69, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const avatarImg = activeScene.mentorAvatarSrc
+          ? imageCacheRef.current.get(activeScene.mentorAvatarSrc)
+          : undefined;
+
+        const cx = cardX + cardW / 2;
+        const cy = cardY + 135;
+        const radius = 84;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFBF45';
+        ctx.fill();
+
+        if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(avatarImg, cx - radius, cy - radius, radius * 2, radius * 2);
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = '#7138F5';
+          ctx.fill();
+          ctx.font = '800 44px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.fillText(activeScene.mentor.initials, cx, cy + 16);
+          ctx.textAlign = 'left';
+        }
+
         ctx.textAlign = 'center';
-        ctx.fillText(activeScene.mentor.initials, cx, cy + 16);
+        ctx.font = '800 28px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(activeScene.mentor.name, cx, cardY + 270);
+
+        ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillStyle = '#C4B5FD';
+        ctx.fillText(activeScene.mentor.role.slice(0, 34), cx, cardY + 302);
+
+        ctx.font = '700 18px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#22D3EE';
+        ctx.fillText(`📍 ${activeScene.mentor.location}`, cx, cardY + 340);
+
+        if (activeScene.featuredOffer) {
+          ctx.font = '700 20px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillStyle = '#FFBF45';
+          ctx.fillText(
+            `★ ${activeScene.featuredOffer.averageRating.toFixed(1)} · ${activeScene.featuredOffer.creditCost} Credits`,
+            cx,
+            cardY + 382
+          );
+        }
         ctx.textAlign = 'left';
       }
 
-      ctx.textAlign = 'center';
-      ctx.font = '800 28px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(activeScene.mentor.name, cx, cardY + 270);
+      // 10. Scene progress bar across bottom
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fillRect(0, H - 8, W, 8);
+      const baseOffset = getSceneOffsetSec(activeSceneIndex);
+      const totalElapsed = Math.min(
+        deck.totalDurationSec,
+        baseOffset + sceneProgress * activeScene.durationSec
+      );
+      const totalProgress = Math.min(1, totalElapsed / deck.totalDurationSec);
+      const progGrad = ctx.createLinearGradient(0, 0, W, 0);
+      progGrad.addColorStop(0, '#7138F5');
+      progGrad.addColorStop(1, '#FFBF45');
+      ctx.fillStyle = progGrad;
+      ctx.fillRect(0, H - 8, W * totalProgress, 8);
+    },
+    [activeScene, activeSceneIndex, deck.totalDurationSec, getSceneOffsetSec]
+  );
 
-      ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillStyle = '#C4B5FD';
-      ctx.fillText(activeScene.mentor.role.slice(0, 34), cx, cardY + 302);
-
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#22D3EE';
-      ctx.fillText(`📍 ${activeScene.mentor.location}`, cx, cardY + 340);
-
-      if (activeScene.featuredOffer) {
-        ctx.font = '700 20px "Plus Jakarta Sans", system-ui, sans-serif';
-        ctx.fillStyle = '#FBBF24';
-        ctx.fillText(
-          `★ ${activeScene.featuredOffer.averageRating.toFixed(1)} · ${activeScene.featuredOffer.creditCost} Credits`,
-          cx,
-          cardY + 382
-        );
-      }
-      ctx.textAlign = 'left';
+  // Draw initial static frame whenever scene changes while paused
+  useEffect(() => {
+    if (!isPlaying) {
+      drawFrame(Math.min(1, sceneElapsedRef.current / activeScene.durationSec));
     }
+  }, [isPlaying, activeScene, drawFrame]);
 
-    // 10. Scene progress bar across very bottom
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-    ctx.fillRect(0, H - 8, W, 8);
-    const totalProgress = Math.min(1, elapsedSec / deck.totalDurationSec);
-    const progGrad = ctx.createLinearGradient(0, 0, W, 0);
-    progGrad.addColorStop(0, '#7138F5');
-    progGrad.addColorStop(1, '#22D3EE');
-    ctx.fillStyle = progGrad;
-    ctx.fillRect(0, H - 8, W * totalProgress, 8);
-  }, [activeScene, sceneProgress, elapsedSec, deck]);
+  // Smooth rAF animation loop — waits for AI Voice sentence completion before transitioning scenes
+  useEffect(() => {
+    if (!isPlaying) return;
+    let last = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      sceneElapsedRef.current += dt;
+
+      const minDur = activeScene.durationSec;
+      const waitSpeech = voiceEnabled && !sceneSpeechDoneRef.current && sceneElapsedRef.current < 16;
+
+      if (!waitSpeech && sceneElapsedRef.current >= minDur) {
+        sceneElapsedRef.current = 0;
+        const nextIdx = (activeSceneIndex + 1) % deck.scenes.length;
+        setActiveSceneIndex(nextIdx);
+        setDisplaySec(getSceneOffsetSec(nextIdx));
+        return;
+      }
+
+      const progress = waitSpeech && sceneElapsedRef.current >= minDur * 0.94
+        ? 0.94
+        : Math.min(1, sceneElapsedRef.current / minDur);
+
+      drawFrame(progress);
+
+      const currentDisplay = Math.min(
+        deck.totalDurationSec,
+        Math.floor(getSceneOffsetSec(activeSceneIndex) + Math.min(sceneElapsedRef.current, minDur))
+      );
+      setDisplaySec((prev) => (prev === currentDisplay ? prev : currentDisplay));
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [
+    isPlaying,
+    voiceEnabled,
+    activeScene,
+    activeSceneIndex,
+    deck.scenes.length,
+    deck.totalDurationSec,
+    getSceneOffsetSec,
+    drawFrame,
+  ]);
 
   const jumpToScene = (index: number) => {
-    const startSec = deck.scenes
-      .slice(0, index)
-      .reduce((sum, s) => sum + s.durationSec, 0);
     spokenSceneRef.current = null;
-    setElapsedSec(startSec + 0.02);
+    sceneElapsedRef.current = 0;
+    setActiveSceneIndex(index);
+    setDisplaySec(getSceneOffsetSec(index));
     setIsPlaying(true);
   };
 
@@ -400,7 +446,10 @@ export function AiVideoAdStudio({
     }
     try {
       setExportStatus('Recording 6s preview clip...');
-      setElapsedSec(0);
+      spokenSceneRef.current = null;
+      sceneElapsedRef.current = 0;
+      setActiveSceneIndex(0);
+      setDisplaySec(0);
       setIsPlaying(true);
       const stream = canvas.captureStream(30);
       const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
@@ -464,7 +513,10 @@ export function AiVideoAdStudio({
               value={selectedLocation}
               onChange={(e) => {
                 onSelectLocation(e.target.value as 'All' | CityLocation);
-                setElapsedSec(0);
+                spokenSceneRef.current = null;
+                sceneElapsedRef.current = 0;
+                setActiveSceneIndex(0);
+                setDisplaySec(0);
               }}
               className="rounded-xl border border-[#C4B5FD]/35 dark:border-[#241044] bg-[#361E63] dark:bg-[#100D27] pl-8 pr-3 py-2 text-xs font-bold text-white focus:border-[#FFBF45] dark:focus:border-[#7138F5] focus:outline-none cursor-pointer"
             >
@@ -486,7 +538,10 @@ export function AiVideoAdStudio({
               value={adCategory}
               onChange={(e) => {
                 setAdCategory(e.target.value as 'All' | SkillCategory);
-                setElapsedSec(0);
+                spokenSceneRef.current = null;
+                sceneElapsedRef.current = 0;
+                setActiveSceneIndex(0);
+                setDisplaySec(0);
               }}
               className="rounded-xl border border-[#C4B5FD]/35 dark:border-[#241044] bg-[#361E63] dark:bg-[#100D27] px-3 py-2 text-xs font-bold text-white focus:border-[#FFBF45] dark:focus:border-[#7138F5] focus:outline-none cursor-pointer"
             >
@@ -575,7 +630,9 @@ export function AiVideoAdStudio({
                 type="button"
                 onClick={() => {
                   spokenSceneRef.current = null;
-                  setElapsedSec(0);
+                  sceneElapsedRef.current = 0;
+                  setActiveSceneIndex(0);
+                  setDisplaySec(0);
                   setIsPlaying(true);
                 }}
                 aria-label="Restart Video Ad"
@@ -586,7 +643,7 @@ export function AiVideoAdStudio({
               </button>
 
               <span className="font-mono text-[11px] font-bold text-[#FFBF45] dark:text-[#22D3EE] px-1.5 tabular-nums">
-                00:{String(Math.floor(elapsedSec)).padStart(2, '0')} / 00:{deck.totalDurationSec}
+                00:{String(displaySec).padStart(2, '0')} / 00:{deck.totalDurationSec}
               </span>
             </div>
 

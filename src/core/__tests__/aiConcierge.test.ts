@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createInitialState } from '../skillSwapEngine';
 import { buildPromoVideoDeck, recommendBestOffers } from '../aiConcierge';
+import { splitIntoSpeechChunks } from '../../utils/speech';
 
 const NOW = 1_765_700_000_000;
 
@@ -53,5 +54,15 @@ describe('AI Voice Concierge & Video Promo Engine', () => {
     expect(deck.totalDurationSec).toBe(24);
     expect(deck.scenes[1].mentor?.location).toBe('Chennai');
     expect(deck.featuredMatches.length).toBeGreaterThan(0);
+  });
+
+  it('splits spoken narration cleanly into complete sentences without breaking full names', () => {
+    const chunks = splitIntoSpeechChunks(
+      'Best match in Chennai is Lakshmi Narayanan, rated 4.9 stars for Deep Learning & Computer Vision Basics, with 3 open slots available. It costs 4 cr.'
+    );
+    expect(chunks.length).toBe(2);
+    expect(chunks[0]).toContain('Lakshmi Narayanan');
+    expect(chunks[0]).toContain('Deep Learning and Computer Vision Basics');
+    expect(chunks[1]).toBe('It costs 4 credits.');
   });
 });

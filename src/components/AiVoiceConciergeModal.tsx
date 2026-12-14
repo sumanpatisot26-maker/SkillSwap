@@ -57,57 +57,60 @@ export function AiVoiceConciergeModal({
   onPlayCityAd,
 }: AiVoiceConciergeModalProps) {
   const [query, setQuery] = useState(initialPrompt);
-  const [submittedQuery, setSubmittedQuery] = useState(
-    initialPrompt ||
-      (selectedLocation === 'All'
-        ? 'Find the best top-rated mentor for me'
-        : `Find the best mentor in ${selectedLocation}`)
-  );
+  const [submittedQuery, setSubmittedQuery] = useState<string>('');
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voiceMuted, setVoiceMuted] = useState(false);
   const [micNote, setMicNote] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const spokenOnceRef = useRef<string | null>(null);
+
+  const defaultQuery =
+    initialPrompt ||
+    (selectedLocation === 'All'
+      ? 'Find the best top-rated mentor for me'
+      : `Find the best mentor in ${selectedLocation}`);
+
+  const effectiveQuery = submittedQuery || defaultQuery;
 
   useEffect(() => {
     if (!isOpen) {
       stopSpeaking();
       recognitionRef.current?.abort();
+      spokenOnceRef.current = null;
       setListening(false);
       setSpeaking(false);
+      setSubmittedQuery('');
       return;
     }
-    const defaultPrompt =
-      initialPrompt ||
-      (selectedLocation === 'All'
-        ? 'Find the best top-rated mentor for me'
-        : `Find the best mentor in ${selectedLocation}`);
     setQuery(initialPrompt);
-    setSubmittedQuery(defaultPrompt);
+    setSubmittedQuery(initialPrompt);
     setMicNote(null);
-  }, [isOpen, initialPrompt, selectedLocation]);
+  }, [isOpen, initialPrompt]);
 
   const result = useMemo(
     () =>
       recommendBestOffers(
         state,
         activeMember.id,
-        submittedQuery,
+        effectiveQuery,
         selectedLocation
       ),
-    [state, activeMember.id, submittedQuery, selectedLocation]
+    [state, activeMember.id, effectiveQuery, selectedLocation]
   );
 
   useEffect(() => {
-    if (!isOpen || voiceMuted) return;
+    if (!isOpen || voiceMuted) {
+      spokenOnceRef.current = null;
+      return;
+    }
+    if (spokenOnceRef.current === result.spokenReply) return;
+    spokenOnceRef.current = result.spokenReply;
     const ok = speakText(result.spokenReply, {
       onStart: () => setSpeaking(true),
       onEnd: () => setSpeaking(false),
     });
     if (!ok) setSpeaking(false);
-    return () => {
-      stopSpeaking();
-    };
   }, [isOpen, voiceMuted, result.spokenReply]);
 
   useEffect(() => {
@@ -196,6 +199,7 @@ export function AiVoiceConciergeModal({
       setSpeaking(false);
       return;
     }
+    spokenOnceRef.current = result.spokenReply;
     setVoiceMuted(false);
     speakText(result.spokenReply, {
       onStart: () => setSpeaking(true),
