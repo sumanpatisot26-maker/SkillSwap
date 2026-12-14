@@ -8,6 +8,7 @@ import {
   Compass,
   Coins,
   X,
+  Mic,
 } from 'lucide-react';
 import type { Member } from '../types/skillswap';
 import type { NavTab } from './NavigationTabs';
@@ -24,6 +25,7 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onStartDemo: () => void;
+  onOpenAiVoice: () => void;
 }
 
 export function Sidebar({
@@ -37,6 +39,7 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   onStartDemo,
+  onOpenAiVoice,
 }: SidebarProps) {
   const navItems: Array<{
     id: NavTab;
@@ -164,6 +167,18 @@ export function Sidebar({
             </span>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            onOpenAiVoice();
+            onCloseMobile();
+          }}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#22D3EE] px-3 py-2.5 text-xs font-extrabold text-white shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+        >
+          <Mic className="h-4 w-4" />
+          <span>AI Voice Finder</span>
+        </button>
 
         <button
           type="button"

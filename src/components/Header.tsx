@@ -1,4 +1,4 @@
-import { Sun, Moon, Layers, Coins, ChevronDown, Compass, Menu, MapPin } from 'lucide-react';
+import { Sun, Moon, Layers, Coins, ChevronDown, Compass, Menu, MapPin, Mic } from 'lucide-react';
 import type { CityLocation, Member, SkillSwapState } from '../types/skillswap';
 import { LOCATIONS, getMemberBalance } from '../core/skillSwapEngine';
 import { MentorAvatar } from './MentorAvatar';
@@ -14,6 +14,7 @@ interface HeaderProps {
   onToggleDarkMode: () => void;
   onSelectMember: (memberId: string) => void;
   onToggleDemo: () => void;
+  onOpenAiVoice: () => void;
   onOpenMobileSidebar: () => void;
 }
 
@@ -28,6 +29,7 @@ export function Header({
   onToggleDarkMode,
   onSelectMember,
   onToggleDemo,
+  onOpenAiVoice,
   onOpenMobileSidebar,
 }: HeaderProps) {
   return (
@@ -132,6 +134,17 @@ export function Header({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenAiVoice}
+              aria-label="Open AI Voice Mentor Finder"
+              title="AI Voice Mentor Finder"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/50 bg-[#100D27] dark:bg-[#22D3EE]/15 px-2.5 py-2 text-xs font-bold text-[#22D3EE] hover:border-[#22D3EE] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Mic className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">AI Voice</span>
+            </button>
+
             <button
               type="button"
               onClick={onToggleDemo}

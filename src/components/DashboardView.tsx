@@ -16,6 +16,7 @@ import {
   Lock,
   MapPin,
   Medal,
+  Mic,
   Repeat2,
   Share2,
   ShieldCheck,
@@ -47,6 +48,7 @@ import { HOW_IT_WORKS_IMAGES } from '../utils/media';
 import { SmartImage } from './SmartImage';
 import { MentorAvatar } from './MentorAvatar';
 import { HeroCarousel } from './HeroCarousel';
+import { AiVideoAdStudio } from './AiVideoAdStudio';
 import type { NavTab } from './NavigationTabs';
 
 interface DashboardViewProps {
@@ -59,6 +61,7 @@ interface DashboardViewProps {
   onOpenOffer: (offer: SkillOffer) => void;
   onNavigateTab: (tab: NavTab) => void;
   onStartDemo: () => void;
+  onOpenAiVoice: (prompt?: string) => void;
 }
 
 const BADGE_ICONS: Record<AchievementBadge['id'], typeof Award> = {
@@ -102,6 +105,7 @@ export function DashboardView({
   onOpenOffer,
   onNavigateTab,
   onStartDemo,
+  onOpenAiVoice,
 }: DashboardViewProps) {
   const now = Date.now();
   const impact = useMemo(() => getPlatformImpactStats(state), [state]);
@@ -216,6 +220,15 @@ export function DashboardView({
               >
                 <Compass className="h-4 w-4 text-[#7138F5] dark:text-[#22D3EE]" />
                 <span>Explore Demo</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenAiVoice()}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#100D27] dark:bg-[#22D3EE]/15 border border-[#22D3EE]/50 hover:border-[#22D3EE] px-4 py-3 text-xs sm:text-sm font-bold text-[#22D3EE] transition-all cursor-pointer"
+              >
+                <Mic className="h-4 w-4" />
+                <span>AI Voice Finder</span>
               </button>
             </div>
 
@@ -505,6 +518,16 @@ export function DashboardView({
           })}
         </div>
       </section>
+
+      {/* AI VIDEO ADVERTISEMENT & MENTOR SPOTLIGHT STUDIO */}
+      <AiVideoAdStudio
+        state={state}
+        activeMember={activeMember}
+        selectedLocation={selectedLocation}
+        onSelectLocation={onSelectLocation}
+        onOpenOffer={onOpenOffer}
+        onOpenVoice={onOpenAiVoice}
+      />
 
       {/* BEST MENTORS IN YOUR AREA */}
       <section

@@ -27,6 +27,7 @@ import { WalletView } from './components/WalletView';
 import { MySessionsView } from './components/MySessionsView';
 import { MentorDeskView } from './components/MentorDeskView';
 import { DemoWalkthrough } from './components/DemoWalkthrough';
+import { AiVoiceConciergeModal } from './components/AiVoiceConciergeModal';
 
 interface ToastState {
   id: number;
@@ -43,6 +44,8 @@ export function App() {
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoStep, setDemoStep] = useState(0);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [aiVoiceOpen, setAiVoiceOpen] = useState(false);
+  const [aiVoicePrompt, setAiVoicePrompt] = useState<string>('');
 
   const [selectedLocation, setSelectedLocation] = useState<'All' | CityLocation>(() => {
     if (typeof window === 'undefined') return 'All';
@@ -179,6 +182,11 @@ export function App() {
     setActiveTab('marketplace');
   };
 
+  const openAiVoice = (prompt?: string) => {
+    setAiVoicePrompt(prompt ?? '');
+    setAiVoiceOpen(true);
+  };
+
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip flex bg-[#F5F3FF] dark:bg-[#100D27] text-[#100D27] dark:text-white">
       <Sidebar
@@ -192,6 +200,7 @@ export function App() {
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
         onStartDemo={startDemo}
+        onOpenAiVoice={() => openAiVoice()}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -212,6 +221,7 @@ export function App() {
               startDemo();
             }
           }}
+          onOpenAiVoice={() => openAiVoice()}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
         />
 
@@ -235,6 +245,7 @@ export function App() {
               onOpenOffer={(offer) => setBookingOfferId(offer.id)}
               onNavigateTab={setActiveTab}
               onStartDemo={startDemo}
+              onOpenAiVoice={openAiVoice}
             />
           )}
 
@@ -246,6 +257,7 @@ export function App() {
               selectedLocation={selectedLocation}
               onSelectLocation={setSelectedLocation}
               onOpenBooking={(offer) => setBookingOfferId(offer.id)}
+              onOpenAiVoice={openAiVoice}
             />
           )}
 
@@ -365,6 +377,22 @@ export function App() {
         onNavigateTab={setActiveTab}
         onSelectMember={handleSelectMember}
         onOpenSampleOffer={(offerId) => setBookingOfferId(offerId)}
+      />
+
+      {/* AI Voice Mentor Finder Modal */}
+      <AiVoiceConciergeModal
+        isOpen={aiVoiceOpen}
+        state={state}
+        activeMember={activeMember}
+        activeBalance={activeBalance}
+        selectedLocation={selectedLocation}
+        initialPrompt={aiVoicePrompt}
+        onClose={() => setAiVoiceOpen(false)}
+        onBookOffer={(offer) => setBookingOfferId(offer.id)}
+        onPlayCityAd={(city) => {
+          setSelectedLocation(city);
+          setActiveTab('dashboard');
+        }}
       />
 
       {/* Global Toast */}

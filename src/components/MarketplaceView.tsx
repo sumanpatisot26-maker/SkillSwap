@@ -17,6 +17,7 @@ import {
   BrainCircuit,
   Store,
   MapPin,
+  Mic,
 } from 'lucide-react';
 import type {
   CityLocation,
@@ -46,6 +47,7 @@ interface MarketplaceViewProps {
   selectedLocation: 'All' | CityLocation;
   onSelectLocation: (location: 'All' | CityLocation) => void;
   onOpenBooking: (offer: SkillOffer) => void;
+  onOpenAiVoice?: (prompt?: string) => void;
 }
 
 const CATEGORY_META: Record<
@@ -103,6 +105,7 @@ export function MarketplaceView({
   selectedLocation,
   onSelectLocation,
   onOpenBooking,
+  onOpenAiVoice,
 }: MarketplaceViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'All' | SkillCategory>('All');
@@ -358,15 +361,27 @@ export function MarketplaceView({
             </strong>{' '}
             of <span className="font-mono">{state.offers.length}</span> skill offers
           </span>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="font-semibold text-[#7138F5] dark:text-[#22D3EE] hover:underline cursor-pointer"
-            >
-              Clear filters
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {onOpenAiVoice && (
+              <button
+                type="button"
+                onClick={() => onOpenAiVoice(searchQuery || undefined)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#7138F5] to-[#22D3EE] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs hover:opacity-95 cursor-pointer"
+              >
+                <Mic className="h-3 w-3" />
+                <span>Ask AI Voice to Pick Best</span>
+              </button>
+            )}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="font-semibold text-[#7138F5] dark:text-[#22D3EE] hover:underline cursor-pointer"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
