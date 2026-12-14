@@ -1,4 +1,4 @@
-import { RotateCcw, Sun, Moon, Layers, Coins, ChevronDown } from 'lucide-react';
+import { Sun, Moon, Layers, Coins, ChevronDown } from 'lucide-react';
 import type { Member, SkillSwapState } from '../types/skillswap';
 import { getMemberBalance } from '../core/skillSwapEngine';
 
@@ -9,7 +9,6 @@ interface HeaderProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
   onSelectMember: (memberId: string) => void;
-  onRequestReset: () => void;
 }
 
 export function Header({
@@ -19,7 +18,6 @@ export function Header({
   darkMode,
   onToggleDarkMode,
   onSelectMember,
-  onRequestReset,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800">
@@ -89,7 +87,7 @@ export function Header({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={onToggleDarkMode}
@@ -102,16 +100,6 @@ export function Header({
               ) : (
                 <Moon className="h-4 w-4" />
               )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onRequestReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-950/70 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:border-rose-800 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Reset Demo</span>
-              <span className="sm:hidden">Reset</span>
             </button>
           </div>
         </div>

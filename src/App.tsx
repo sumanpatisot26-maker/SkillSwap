@@ -162,7 +162,6 @@ export function App() {
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((d) => !d)}
         onSelectMember={handleSelectMember}
-        onRequestReset={() => setShowResetConfirm(true)}
       />
 
       <NavigationTabs
@@ -212,14 +211,24 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] py-4 px-4 sm:px-6 lg:px-8">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] py-3.5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>
             <strong className="text-slate-900 dark:text-white">SkillSwap</strong> · Exchange Skills. Share Knowledge. Grow Together.
           </span>
-          <span className="font-mono font-semibold text-slate-700 dark:text-indigo-300">
-            Roll No: 2601040093
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="font-mono font-semibold text-slate-700 dark:text-indigo-300">
+              Roll No: 2601040093
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowResetConfirm(true)}
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 underline-offset-4 hover:underline transition-colors cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Reset Demo Data</span>
+            </button>
+          </div>
         </div>
       </footer>
 
