@@ -1,6 +1,7 @@
 import { Sun, Moon, Layers, Coins, ChevronDown, Compass, Menu } from 'lucide-react';
 import type { Member, SkillSwapState } from '../types/skillswap';
 import { getMemberBalance } from '../core/skillSwapEngine';
+import { MentorAvatar } from './MentorAvatar';
 
 interface HeaderProps {
   state: SkillSwapState;
@@ -63,12 +64,12 @@ export function Header({
         <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
           {/* Active Demo Member Selector */}
           <div className="relative flex items-center gap-2 rounded-xl border border-violet-200 dark:border-[#241044] bg-white dark:bg-[#191236] pl-2 pr-2.5 py-1.5 shadow-xs flex-1 sm:flex-initial min-w-0 hover:border-[#7138F5]/60 transition-colors">
-            <div
-              className={`h-6 w-6 shrink-0 rounded-full bg-gradient-to-br ${activeMember.avatarColor} flex items-center justify-center text-[10px] font-bold text-white ring-2 ring-white dark:ring-[#100D27]`}
-              aria-hidden="true"
-            >
-              {activeMember.initials}
-            </div>
+            <MentorAvatar
+              member={activeMember}
+              sizeClass="h-6 w-6"
+              textClass="text-[10px]"
+              ringClass="ring-1 ring-violet-200 dark:ring-[#7138F5]/40"
+            />
 
             <div className="relative flex items-center min-w-0 flex-1">
               <label htmlFor="active-member-select" className="sr-only">

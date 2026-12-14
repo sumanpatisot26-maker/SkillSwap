@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { Member } from '../types/skillswap';
 import type { NavTab } from './NavigationTabs';
+import { MentorAvatar } from './MentorAvatar';
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -142,11 +143,12 @@ export function Sidebar({
       <div className="space-y-3 pt-4 border-t border-white/10">
         <div className="rounded-xl bg-white/8 border border-white/10 p-3 space-y-2">
           <div className="flex items-center gap-2.5">
-            <div
-              className={`h-8 w-8 shrink-0 rounded-full bg-gradient-to-br ${activeMember.avatarColor} flex items-center justify-center text-xs font-bold text-white ring-2 ring-white/20`}
-            >
-              {activeMember.initials}
-            </div>
+            <MentorAvatar
+              member={activeMember}
+              sizeClass="h-9 w-9"
+              textClass="text-xs"
+              ringClass="ring-2 ring-white/25"
+            />
             <div className="min-w-0">
               <p className="text-xs font-bold text-white truncate">{activeMember.name}</p>
               <p className="text-[10px] text-[#C4B5FD]/80 truncate">{activeMember.role}</p>

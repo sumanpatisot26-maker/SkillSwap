@@ -30,6 +30,9 @@ import {
   getOpenFutureSlotsCount,
   getRecommendedOffers,
 } from '../core/skillSwapEngine';
+import { CATEGORY_THUMBNAILS } from '../utils/media';
+import { SmartImage } from './SmartImage';
+import { MentorAvatar } from './MentorAvatar';
 
 type SortOption = 'rating-desc' | 'cost-asc' | 'cost-desc';
 
@@ -206,18 +209,25 @@ export function MarketplaceView({
                   key={offer.id}
                   className="flex items-center justify-between gap-3 rounded-xl border border-violet-100 dark:border-[#241044] bg-violet-50/50 dark:bg-[#100D27]/70 px-3.5 py-2.5 hover:border-[#7138F5]/50 transition-colors"
                 >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#7138F5] dark:text-[#22D3EE]">
-                      <span>{offer.category}</span>
-                      <span>·</span>
-                      <span className="font-mono">{offer.creditCost} cr</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <MentorAvatar
+                      member={mentor}
+                      sizeClass="h-9 w-9"
+                      ringClass="ring-1 ring-violet-200 dark:ring-[#7138F5]/40"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#7138F5] dark:text-[#22D3EE]">
+                        <span>{offer.category}</span>
+                        <span>·</span>
+                        <span className="font-mono">{offer.creditCost} cr</span>
+                      </div>
+                      <p className="text-xs sm:text-sm font-bold text-[#100D27] dark:text-white truncate">
+                        {offer.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-[#C4B5FD]/75 truncate">
+                        {mentor?.name} · {openSlots} open
+                      </p>
                     </div>
-                    <p className="text-xs sm:text-sm font-bold text-[#100D27] dark:text-white truncate">
-                      {offer.title}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-[#C4B5FD]/75 truncate">
-                      {mentor?.name} · {openSlots} open
-                    </p>
                   </div>
                   <button
                     type="button"
@@ -355,6 +365,7 @@ export function MarketplaceView({
             const isOwnOffer = offer.mentorId === activeMember.id;
             const meta = CATEGORY_META[offer.category];
             const CategoryIcon = meta.icon;
+            const thumb = CATEGORY_THUMBNAILS[offer.category];
 
             return (
               <article
@@ -365,19 +376,49 @@ export function MarketplaceView({
                     : 'border-violet-200/80 dark:border-[#7138F5]/30 hover:border-[#7138F5]'
                 }`}
               >
-                {/* Gradient Category Accent Bar */}
-                <div className={`h-1.5 w-full bg-gradient-to-r ${meta.bar}`} />
+                {/* Realistic Category Thumbnail Header */}
+                <div className="relative aspect-video w-full overflow-hidden bg-[#241044]">
+                  <SmartImage
+                    src={thumb.src}
+                    alt={`${offer.title} — ${thumb.alt}`}
+                    className="h-full w-full transition-transform duration-300 group-hover:scale-105"
+                    fallback={
+                      <div
+                        className={`h-full w-full bg-gradient-to-br ${meta.bar} flex items-center justify-center`}
+                      >
+                        <CategoryIcon className="h-10 w-10 text-white" />
+                      </div>
+                    }
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#100D27]/85 via-[#100D27]/20 to-transparent" />
+
+                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#100D27]/80 border border-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                      <CategoryIcon className="h-3.5 w-3.5 text-[#22D3EE]" />
+                      {offer.category}
+                    </span>
+
+                    <div className="inline-flex items-center gap-1 rounded-lg bg-[#100D27]/85 border border-amber-400/35 px-2 py-1 shrink-0">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      <span className="font-mono text-xs font-bold tabular-nums text-amber-300">
+                        {offer.ratingCount > 0 ? offer.averageRating.toFixed(1) : 'New'}
+                      </span>
+                      <span className="font-mono text-[11px] text-amber-200/80">
+                        ({offer.ratingCount})
+                      </span>
+                    </div>
+                  </div>
+                </div>
 
                 <div className="p-5 flex-1 flex flex-col">
-                  {/* Mentor Avatar & Rating Row */}
-                  <div className="flex items-center justify-between gap-2 mb-4">
+                  {/* Mentor Avatar Row */}
+                  <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`h-9 w-9 shrink-0 rounded-full bg-gradient-to-br ${mentor?.avatarColor ?? 'from-violet-600 to-indigo-700'} flex items-center justify-center text-xs font-bold text-white ring-2 ring-violet-100 dark:ring-[#241044]`}
-                        aria-hidden="true"
-                      >
-                        {mentor?.initials ?? 'M'}
-                      </div>
+                      <MentorAvatar
+                        member={mentor}
+                        sizeClass="h-9 w-9"
+                        ringClass="ring-2 ring-violet-100 dark:ring-[#241044]"
+                      />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1">
                           <p className="text-xs font-bold text-[#100D27] dark:text-white truncate">
@@ -399,30 +440,6 @@ export function MarketplaceView({
                         </p>
                       </div>
                     </div>
-
-                    <div className="inline-flex items-center gap-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/25 px-2 py-1 shrink-0">
-                      <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                      <span className="font-mono text-xs font-bold tabular-nums text-amber-900 dark:text-amber-300">
-                        {offer.ratingCount > 0 ? offer.averageRating.toFixed(1) : 'New'}
-                      </span>
-                      <span className="font-mono text-[11px] text-amber-700/80 dark:text-amber-400/80">
-                        ({offer.ratingCount})
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Category Icon + Badge + Title */}
-                  <div className="flex items-center gap-2 mb-2.5">
-                    <div
-                      className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBg}`}
-                    >
-                      <CategoryIcon className="h-4 w-4" />
-                    </div>
-                    <span
-                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold ${meta.pill}`}
-                    >
-                      {offer.category}
-                    </span>
                   </div>
 
                   <h3 className="font-display text-base font-extrabold text-[#100D27] dark:text-white leading-snug group-hover:text-[#7138F5] dark:group-hover:text-[#22D3EE] transition-colors">

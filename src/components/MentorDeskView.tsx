@@ -34,6 +34,7 @@ import {
   formatRelativeTime,
   toLocalDateTimeInputValue,
 } from '../utils/format';
+import { MentorAvatar } from './MentorAvatar';
 
 interface MentorDeskViewProps {
   state: SkillSwapState;
@@ -575,11 +576,12 @@ export function MentorDeskView({
                     <div className="w-6 flex items-center justify-center shrink-0">
                       {rankBadge(idx)}
                     </div>
-                    <div
-                      className={`h-7 w-7 shrink-0 rounded-full bg-gradient-to-br ${row.member.avatarColor} flex items-center justify-center text-[10px] font-bold text-white`}
-                    >
-                      {row.member.initials}
-                    </div>
+                    <MentorAvatar
+                      member={row.member}
+                      sizeClass="h-8 w-8"
+                      textClass="text-[10px]"
+                      ringClass="ring-1 ring-slate-200 dark:ring-slate-700"
+                    />
                     <div className="min-w-0">
                       <p className="font-bold text-slate-900 dark:text-white truncate">
                         {row.member.name}
