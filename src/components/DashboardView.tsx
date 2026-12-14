@@ -43,9 +43,10 @@ import {
 } from '../core/analytics';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import { formatShortDateTime } from '../utils/format';
-import { HERO_IMAGE, HOW_IT_WORKS_IMAGES } from '../utils/media';
+import { HOW_IT_WORKS_IMAGES } from '../utils/media';
 import { SmartImage } from './SmartImage';
 import { MentorAvatar } from './MentorAvatar';
+import { HeroCarousel } from './HeroCarousel';
 import type { NavTab } from './NavigationTabs';
 
 interface DashboardViewProps {
@@ -247,33 +248,16 @@ export function DashboardView({
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Vivid Collaboration Photo + Purple Glow + Floating Cards */}
+          {/* RIGHT COLUMN: Multi-Image Hero Carousel + Purple Glow + Floating Cards */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-xl lg:max-w-none">
-              {/* Purple Glow Frame */}
-              <div className="relative rounded-3xl p-1.5 bg-gradient-to-br from-[#7138F5]/45 via-[#9333EA]/30 to-[#22D3EE]/40 shadow-[0_24px_60px_-15px_rgba(113,56,245,0.45)]">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#100D27]">
-                  <SmartImage
-                    src={HERO_IMAGE.src}
-                    alt={HERO_IMAGE.alt}
-                    eager
-                    className="h-full w-full"
-                    fallback={
-                      <div className="h-full w-full bg-gradient-to-br from-[#241044] to-[#7138F5] flex items-center justify-center">
-                        <Sparkles className="h-10 w-10 text-[#22D3EE]" />
-                      </div>
-                    }
-                  />
-                  {/* Subtle edge vignette only at very bottom so photo stays bright and realistic */}
-                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#100D27]/70 to-transparent pointer-events-none" />
-                </div>
-              </div>
+            <div className="relative mx-auto max-w-xl lg:max-w-none pb-4 sm:pb-0">
+              <HeroCarousel />
 
               {/* Floating Card 1 (Top Left): Active Member & Wallet */}
               <button
                 type="button"
                 onClick={() => onNavigateTab('wallet')}
-                className="animate-float-slow absolute -top-3 left-3 sm:-left-4 rounded-2xl border border-violet-200 dark:border-[#7138F5]/50 bg-white/95 dark:bg-[#191236]/95 px-3.5 py-2.5 shadow-xl flex items-center gap-2.5 hover:border-[#7138F5] transition-colors cursor-pointer"
+                className="animate-float-slow absolute -top-3 left-3 sm:-left-4 z-20 rounded-2xl border border-violet-200 dark:border-[#7138F5]/50 bg-white/95 dark:bg-[#191236]/95 px-3.5 py-2.5 shadow-xl flex items-center gap-2.5 hover:border-[#7138F5] transition-colors cursor-pointer"
               >
                 <MentorAvatar
                   member={activeMember}
@@ -294,7 +278,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('sessions')}
-                className="absolute -bottom-3 right-3 sm:-right-3 rounded-2xl border border-cyan-300/60 dark:border-[#22D3EE]/40 bg-[#100D27]/95 px-3.5 py-2.5 text-white shadow-xl flex items-center gap-2.5 hover:border-[#22D3EE] transition-colors cursor-pointer"
+                className="absolute -bottom-3 right-3 sm:-right-3 z-20 rounded-2xl border border-cyan-300/60 dark:border-[#22D3EE]/40 bg-[#100D27]/95 px-3.5 py-2.5 text-white shadow-xl flex items-center gap-2.5 hover:border-[#22D3EE] transition-colors cursor-pointer"
               >
                 <span className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#7138F5] to-[#22D3EE] flex items-center justify-center shrink-0">
                   <CalendarCheck2 className="h-4 w-4 text-white" />
@@ -304,7 +288,7 @@ export function DashboardView({
                     {totalOpenSlots} Open Slots Live
                   </p>
                   <p className="text-[11px] text-[#C4B5FD]">
-                    {activeBookingsCount}/{MAX_ACTIVE_BOOKINGS} active bookings · {impact.completedSessions} completed
+                    {activeBookingsCount}/{MAX_ACTIVE_BOOKINGS} active · {impact.completedSessions} completed
                   </p>
                 </div>
               </button>

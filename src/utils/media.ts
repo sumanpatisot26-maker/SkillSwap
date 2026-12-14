@@ -5,6 +5,52 @@ export const HERO_IMAGE = {
   alt: 'Diverse college students collaborating and learning together around a laptop in a modern campus workspace',
 };
 
+export interface HeroSlide {
+  src: string;
+  alt: string;
+  tag: string;
+  caption: string;
+}
+
+export const HERO_CAROUSEL_SLIDES: HeroSlide[] = [
+  {
+    src: '/images/hero-collab.jpg',
+    alt: 'Diverse college students collaborating and learning together around a laptop in a modern campus workspace',
+    tag: 'Peer Learning Hub',
+    caption: 'Collaborate & learn together around real projects',
+  },
+  {
+    src: '/images/hero-workshop.jpg',
+    alt: 'Students discussing and reviewing UI layouts and project strategy over a laptop',
+    tag: 'Live Workshops',
+    caption: 'Interactive 1-on-1 feedback and project walkthroughs',
+  },
+  {
+    src: '/images/hero-mentoring.jpg',
+    alt: 'Mentor guiding a peer over a laptop in a modern workspace lounge',
+    tag: '1-on-1 Mentoring',
+    caption: 'Practical guidance from verified campus mentors',
+  },
+  {
+    src: '/images/cat-programming.jpg',
+    alt: 'Developer coding TypeScript and React on a laptop',
+    tag: 'Programming & Web',
+    caption: 'TypeScript, React, Next.js & backend architecture',
+  },
+  {
+    src: '/images/cat-design.jpg',
+    alt: 'Designer creating UI wireframes on a stylus tablet and laptop',
+    tag: 'Design & UX',
+    caption: 'Figma systems, wireframing & portfolio critiques',
+  },
+  {
+    src: '/images/cat-data-ai.jpg',
+    alt: 'Analytics dashboard and data science metrics on a laptop screen',
+    tag: 'Data & AI',
+    caption: 'SQL tuning, Python Pandas & applied ML workflows',
+  },
+];
+
 export const MENTOR_AVATARS: Record<string, string> = {
   'm-aarav': '/images/mentor-aarav.jpg',
   'm-meera': '/images/mentor-meera.jpg',
