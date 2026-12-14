@@ -272,6 +272,15 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
       avatarColor: 'from-pink-500 to-violet-600',
       initials: 'SN',
     },
+    {
+      id: 'm-ved',
+      name: 'Ved Kapoor',
+      role: 'Cloud DevOps & Backend Mentor',
+      location: 'Pune',
+      bio: 'Teaches Docker, Kubernetes fundamentals, and scalable API deployment workflows.',
+      avatarColor: 'from-amber-500 to-violet-600',
+      initials: 'VK',
+    },
   ];
 
   // Shared future slot (next day rounded to next hour) for testing overlapping booking block
@@ -1198,6 +1207,24 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
         { id: 'slot-200', startTime: baseHour + 83 * HOUR_MS, endTime: baseHour + 83 * HOUR_MS + 30 * MIN_MS, bookedByBookingId: null },
       ],
     },
+    {
+      id: 'off-34',
+      title: 'Docker, Containers & Cloud Deployment',
+      description: 'Package Node and React apps into clean containers and automate CI/CD pipelines.',
+      mentorId: 'm-ved',
+      category: 'Programming',
+      level: 'Intermediate',
+      duration: 60,
+      creditCost: 3,
+      averageRating: 4.9,
+      ratingCount: 14,
+      createdAt: now - 1 * DAY_MS,
+      slots: [
+        { id: 'slot-201', startTime: now + 5 * HOUR_MS, endTime: now + 6 * HOUR_MS, bookedByBookingId: null },
+        { id: 'slot-202', startTime: baseHour + 30 * HOUR_MS, endTime: baseHour + 31 * HOUR_MS, bookedByBookingId: null },
+        { id: 'slot-203', startTime: baseHour + 78 * HOUR_MS, endTime: baseHour + 79 * HOUR_MS, bookedByBookingId: null },
+      ],
+    },
   ];
 
   const bookings: Booking[] = [
@@ -1339,8 +1366,8 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
     ledger,
     selectedMemberId: 'm-aarav',
     nextBookingSeq: 1006,
-    nextOfferSeq: 34,
-    nextSlotSeq: 201,
+    nextOfferSeq: 35,
+    nextSlotSeq: 204,
     nextLedgerSeq: 1006,
   };
 }
