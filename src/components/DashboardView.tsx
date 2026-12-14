@@ -14,19 +14,26 @@ import {
   Flame,
   GraduationCap,
   Lock,
+  MapPin,
   Medal,
   Repeat2,
   Share2,
   Sparkles,
+  Star,
   Store,
   Trophy,
   Users,
   Wallet,
   XCircle,
 } from 'lucide-react';
-import type { Member, SkillSwapState } from '../types/skillswap';
-import { MAX_ACTIVE_BOOKINGS, getTopMentorsLeaderboard } from '../core/skillSwapEngine';
+import type { CityLocation, Member, SkillOffer, SkillSwapState } from '../types/skillswap';
 import {
+  LOCATIONS,
+  MAX_ACTIVE_BOOKINGS,
+  getTopMentorsLeaderboard,
+} from '../core/skillSwapEngine';
+import {
+  getBestMentorsByLocation,
   getMemberAchievements,
   getPlatformImpactStats,
   getRecentLearningActivity,
@@ -44,6 +51,9 @@ interface DashboardViewProps {
   activeMember: Member;
   activeBalance: number;
   activeBookingsCount: number;
+  selectedLocation: 'All' | CityLocation;
+  onSelectLocation: (location: 'All' | CityLocation) => void;
+  onOpenOffer: (offer: SkillOffer) => void;
   onNavigateTab: (tab: NavTab) => void;
   onStartDemo: () => void;
 }
@@ -81,6 +91,9 @@ export function DashboardView({
   activeMember,
   activeBalance,
   activeBookingsCount,
+  selectedLocation,
+  onSelectLocation,
+  onOpenOffer,
   onNavigateTab,
   onStartDemo,
 }: DashboardViewProps) {
@@ -88,6 +101,10 @@ export function DashboardView({
   const topMentors = useMemo(
     () => getTopMentorsLeaderboard(state).slice(0, 3),
     [state]
+  );
+  const regionalMentors = useMemo(
+    () => getBestMentorsByLocation(state, selectedLocation).slice(0, 6),
+    [state, selectedLocation]
   );
   const achievements = useMemo(
     () => getMemberAchievements(state, activeMember.id),
@@ -320,6 +337,127 @@ export function DashboardView({
               {impact.settledMentorCredits} cr earned by mentors
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Best Mentors in Your Area */}
+      <section
+        aria-label="Best Mentors in Your Area"
+        className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/95 dark:bg-[#191236]/90 p-5 sm:p-6 shadow-sm space-y-4"
+      >
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base sm:text-lg font-extrabold text-[#100D27] dark:text-white flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-[#7138F5] dark:text-[#22D3EE]" />
+              <span>
+                {selectedLocation === 'All'
+                  ? 'Best Mentors Across All Locations'
+                  : `Best Mentors in ${selectedLocation}`}
+              </span>
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-[#C4B5FD]/75">
+              Choose your city or area to discover top-rated peer mentors nearby
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onSelectLocation('All')}
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                selectedLocation === 'All'
+                  ? 'bg-[#7138F5] text-white'
+                  : 'bg-violet-50 dark:bg-[#241044] text-slate-600 dark:text-[#C4B5FD] hover:text-[#7138F5]'
+              }`}
+            >
+              All Areas
+            </button>
+            {LOCATIONS.map((city) => (
+              <button
+                key={city}
+                type="button"
+                onClick={() => onSelectLocation(city)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                  selectedLocation === city
+                    ? 'bg-[#7138F5] text-white shadow-xs'
+                    : 'bg-violet-50 dark:bg-[#241044] text-slate-600 dark:text-[#C4B5FD] hover:text-[#7138F5]'
+                }`}
+              >
+                {city}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {regionalMentors.map((match, idx) => (
+            <div
+              key={match.member.id}
+              className="flex flex-col justify-between rounded-2xl border border-violet-100 dark:border-[#241044] bg-gradient-to-b from-violet-50/50 to-white dark:from-[#241044]/50 dark:to-[#100D27]/80 p-4 hover:border-[#7138F5]/60 hover:shadow-md transition-all"
+            >
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <MentorAvatar
+                      member={match.member}
+                      sizeClass="h-11 w-11"
+                      ringClass="ring-2 ring-violet-200 dark:ring-[#7138F5]/40"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-sm font-extrabold text-[#100D27] dark:text-white truncate">
+                          {match.member.name}
+                        </p>
+                        {idx === 0 && (
+                          <span className="rounded-md bg-amber-100 dark:bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300">
+                            #1 Area Pick
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-[#C4B5FD]/75 truncate">
+                        {match.member.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-violet-100 dark:bg-[#241044] px-2 py-0.5 text-[11px] font-bold text-[#7138F5] dark:text-[#22D3EE] shrink-0">
+                    <MapPin className="h-3 w-3" />
+                    {match.member.location}
+                  </span>
+                </div>
+
+                <div className="rounded-xl bg-white dark:bg-[#100D27]/70 border border-slate-200/80 dark:border-[#241044] p-2.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#C4B5FD]/60">
+                    Top Skill Offer
+                  </p>
+                  <p className="text-xs font-bold text-[#100D27] dark:text-white truncate mt-0.5">
+                    {match.topOffer.title}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#241044] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="inline-flex items-center gap-1 font-mono font-bold text-amber-700 dark:text-amber-300">
+                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    {match.averageRating > 0 ? match.averageRating.toFixed(1) : 'New'}
+                  </span>
+                  <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">
+                    {match.openSlots} slot{match.openSlots === 1 ? '' : 's'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenOffer(match.topOffer)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#7138F5] to-[#9333EA] hover:from-[#5f2ce0] hover:to-[#7e22ce] px-3 py-1.5 text-[11px] font-bold text-white cursor-pointer"
+                >
+                  <span>Book Top Skill</span>
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

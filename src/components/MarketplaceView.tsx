@@ -16,8 +16,10 @@ import {
   BookOpen,
   BrainCircuit,
   Store,
+  MapPin,
 } from 'lucide-react';
 import type {
+  CityLocation,
   Member,
   SkillCategory,
   SkillLevel,
@@ -27,6 +29,7 @@ import type {
 import {
   CATEGORIES,
   LEVELS,
+  LOCATIONS,
   getOpenFutureSlotsCount,
   getRecommendedOffers,
 } from '../core/skillSwapEngine';
@@ -40,6 +43,8 @@ interface MarketplaceViewProps {
   state: SkillSwapState;
   activeMember: Member;
   activeBalance: number;
+  selectedLocation: 'All' | CityLocation;
+  onSelectLocation: (location: 'All' | CityLocation) => void;
   onOpenBooking: (offer: SkillOffer) => void;
 }
 
@@ -95,6 +100,8 @@ export function MarketplaceView({
   state,
   activeMember,
   activeBalance,
+  selectedLocation,
+  onSelectLocation,
   onOpenBooking,
 }: MarketplaceViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -128,7 +135,8 @@ export function MarketplaceView({
     const query = searchQuery.trim().toLowerCase();
 
     const matches = state.offers.filter((offer) => {
-      const mentorName = mentorMap.get(offer.mentorId)?.name.toLowerCase() ?? '';
+      const mentor = mentorMap.get(offer.mentorId);
+      const mentorName = mentor?.name.toLowerCase() ?? '';
       const matchesQuery =
         query.length === 0 ||
         offer.title.toLowerCase().includes(query) ||
@@ -136,7 +144,9 @@ export function MarketplaceView({
       const matchesCategory =
         selectedCategory === 'All' || offer.category === selectedCategory;
       const matchesLevel = selectedLevel === 'All' || offer.level === selectedLevel;
-      return matchesQuery && matchesCategory && matchesLevel;
+      const matchesLocation =
+        selectedLocation === 'All' || mentor?.location === selectedLocation;
+      return matchesQuery && matchesCategory && matchesLevel && matchesLocation;
     });
 
     return matches.sort((a, b) => {
@@ -148,17 +158,19 @@ export function MarketplaceView({
       }
       return b.averageRating - a.averageRating || b.ratingCount - a.ratingCount;
     });
-  }, [state.offers, mentorMap, searchQuery, selectedCategory, selectedLevel, sortBy]);
+  }, [state.offers, mentorMap, searchQuery, selectedCategory, selectedLevel, selectedLocation, sortBy]);
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 ||
     selectedCategory !== 'All' ||
-    selectedLevel !== 'All';
+    selectedLevel !== 'All' ||
+    selectedLocation !== 'All';
 
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('All');
     setSelectedLevel('All');
+    onSelectLocation('All');
     setSortBy('rating-desc');
   };
 
@@ -243,10 +255,10 @@ export function MarketplaceView({
         </section>
       )}
 
-      {/* Search, Category, Difficulty & Sort Toolbar */}
+      {/* Search, Location, Category, Difficulty & Sort Toolbar */}
       <section className="rounded-2xl border border-violet-200/80 dark:border-[#7138F5]/30 bg-white/95 dark:bg-[#191236]/90 p-3.5 sm:p-4 shadow-sm space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div className="md:col-span-5 relative">
+          <div className="md:col-span-4 relative">
             <label htmlFor="marketplace-search" className="sr-only">
               Search by skill title or mentor name
             </label>
@@ -261,7 +273,27 @@ export function MarketplaceView({
             />
           </div>
 
-          <div className="md:col-span-3 relative">
+          <div className="md:col-span-2 relative">
+            <label htmlFor="location-filter" className="sr-only">
+              Filter by location
+            </label>
+            <MapPin className="h-4 w-4 text-[#7138F5] dark:text-[#22D3EE] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              id="location-filter"
+              value={selectedLocation}
+              onChange={(e) => onSelectLocation(e.target.value as 'All' | CityLocation)}
+              className="w-full rounded-xl border border-slate-200 dark:border-[#241044] bg-violet-50/40 dark:bg-[#100D27] pl-9 pr-3 py-2 text-sm font-medium text-[#100D27] dark:text-white focus:border-[#7138F5] focus:outline-none focus:ring-2 focus:ring-[#7138F5]/20 cursor-pointer"
+            >
+              <option value="All">All Locations</option>
+              {LOCATIONS.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2 relative">
             <label htmlFor="category-filter" className="sr-only">
               Filter by category
             </label>
@@ -440,6 +472,13 @@ export function MarketplaceView({
                         </p>
                       </div>
                     </div>
+
+                    {mentor?.location && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 dark:bg-[#241044] border border-violet-200/70 dark:border-[#7138F5]/30 px-2 py-0.5 text-[10px] font-bold text-[#7138F5] dark:text-[#22D3EE] shrink-0">
+                        <MapPin className="h-3 w-3" />
+                        {mentor.location}
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="font-display text-base font-extrabold text-[#100D27] dark:text-white leading-snug group-hover:text-[#7138F5] dark:group-hover:text-[#22D3EE] transition-colors">

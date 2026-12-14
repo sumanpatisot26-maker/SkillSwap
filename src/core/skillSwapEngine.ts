@@ -1,5 +1,6 @@
 import type {
   Booking,
+  CityLocation,
   CreateOfferInput,
   EngineResult,
   LedgerEntry,
@@ -18,7 +19,17 @@ export const MAX_ACTIVE_BOOKINGS = 3;
 export const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 export const STORAGE_KEY = 'skillswap_state_v1';
 export const THEME_STORAGE_KEY = 'skillswap_theme_v1';
+export const LOCATION_STORAGE_KEY = 'skillswap_location_v1';
 export const STATE_VERSION = 1;
+
+export const LOCATIONS: CityLocation[] = [
+  'Pune',
+  'Bengaluru',
+  'Mumbai',
+  'Delhi NCR',
+  'Hyderabad',
+  'Chennai',
+];
 
 export const CATEGORIES: SkillCategory[] = [
   'Programming',
@@ -49,6 +60,7 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
       id: 'm-aarav',
       name: 'Aarav Sharma',
       role: 'CS Undergrad & Guitar Enthusiast',
+      location: 'Pune',
       bio: 'Clean learner account with 10 starting credits ready to explore and book skills.',
       avatarColor: 'from-violet-600 to-indigo-600',
       initials: 'AS',
@@ -57,6 +69,7 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
       id: 'm-meera',
       name: 'Meera Nair',
       role: 'Frontend & AI Builder',
+      location: 'Bengaluru',
       bio: 'Active learner with 2 pre-seeded sessions (4 credits left) for testing completion, late cancellation, and credit limits.',
       avatarColor: 'from-fuchsia-600 to-purple-600',
       initials: 'MN',
@@ -65,6 +78,7 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
       id: 'm-kabir',
       name: 'Kabir Mehta',
       role: 'Audio Engineer & Math Tutor',
+      location: 'Mumbai',
       bio: 'Holds 3 active bookings (6 credits left) to demonstrate the 3-active-booking limit.',
       avatarColor: 'from-cyan-500 to-blue-600',
       initials: 'KM',
@@ -73,6 +87,7 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
       id: 'm-rohan',
       name: 'Rohan Verma',
       role: 'Senior Systems & Backend Mentor',
+      location: 'Delhi NCR',
       bio: 'Mentors TypeScript, SQL, and System Design; hosts Meera’s two pre-seeded sessions.',
       avatarColor: 'from-emerald-500 to-teal-600',
       initials: 'RV',
@@ -81,9 +96,64 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
       id: 'm-priya',
       name: 'Priya Kulkarni',
       role: 'Product Designer & Polyglot',
+      location: 'Hyderabad',
       bio: 'Mentors Figma, Mobile UX, and Spanish; includes a Fully Booked offer.',
       avatarColor: 'from-amber-500 to-orange-600',
       initials: 'PK',
+    },
+    {
+      id: 'm-vikram',
+      name: 'Vikram Joshi',
+      role: 'Full-Stack Web & Next.js Mentor',
+      location: 'Pune',
+      bio: 'Helps students ship responsive React & Next.js web apps with clean REST APIs.',
+      avatarColor: 'from-indigo-500 to-violet-600',
+      initials: 'VJ',
+    },
+    {
+      id: 'm-ananya',
+      name: 'Ananya Iyer',
+      role: 'ML Engineer & Data Visualization Mentor',
+      location: 'Bengaluru',
+      bio: 'Guides learners through PyTorch, scikit-learn, and interactive analytics dashboards.',
+      avatarColor: 'from-cyan-600 to-teal-600',
+      initials: 'AI',
+    },
+    {
+      id: 'm-neha',
+      name: 'Neha Deshmukh',
+      role: 'Visual & Brand Design Lead',
+      location: 'Mumbai',
+      bio: 'Coaches typography, motion prototypes, and portfolio case studies.',
+      avatarColor: 'from-pink-500 to-rose-600',
+      initials: 'ND',
+    },
+    {
+      id: 'm-ishaan',
+      name: 'Ishaan Kapoor',
+      role: 'Cloud & DevOps Specialist',
+      location: 'Delhi NCR',
+      bio: 'Mentors Docker, GitHub Actions CI/CD, and cloud deployments.',
+      avatarColor: 'from-violet-500 to-purple-700',
+      initials: 'IK',
+    },
+    {
+      id: 'm-siddharth',
+      name: 'Siddharth Rao',
+      role: 'Algorithms & Competitive Math Mentor',
+      location: 'Hyderabad',
+      bio: 'Breaks down dynamic programming, combinatorics, and interview problem solving.',
+      avatarColor: 'from-amber-600 to-orange-700',
+      initials: 'SR',
+    },
+    {
+      id: 'm-kavya',
+      name: 'Kavya Menon',
+      role: 'Communication & Technical Writing Coach',
+      location: 'Chennai',
+      bio: 'Helps students master technical interviews, storytelling, and confident presentations.',
+      avatarColor: 'from-emerald-500 to-cyan-600',
+      initials: 'KM',
     },
   ];
 
@@ -579,6 +649,204 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
         },
       ],
     },
+    {
+      id: 'off-15',
+      title: 'Full-Stack Web Apps with Next.js & APIs',
+      description: 'Build production routes, server validation, and responsive dashboards end to end.',
+      mentorId: 'm-vikram',
+      category: 'Programming',
+      level: 'Intermediate',
+      duration: 60,
+      creditCost: 3,
+      averageRating: 4.9,
+      ratingCount: 18,
+      createdAt: now - 2 * DAY_MS,
+      slots: [
+        {
+          id: 'slot-144',
+          startTime: now + 6 * HOUR_MS,
+          endTime: now + 7 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-145',
+          startTime: baseHour + 34 * HOUR_MS,
+          endTime: baseHour + 35 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-146',
+          startTime: baseHour + 82 * HOUR_MS,
+          endTime: baseHour + 83 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+      ],
+    },
+    {
+      id: 'off-16',
+      title: 'Applied Machine Learning & Model Evaluation',
+      description: 'Train classification pipelines, tune hyperparameters, and interpret confusion matrices.',
+      mentorId: 'm-ananya',
+      category: 'Data & AI',
+      level: 'Intermediate',
+      duration: 60,
+      creditCost: 4,
+      averageRating: 4.95,
+      ratingCount: 21,
+      createdAt: now - 2 * DAY_MS,
+      slots: [
+        {
+          id: 'slot-147',
+          startTime: now + 9 * HOUR_MS,
+          endTime: now + 10 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-148',
+          startTime: baseHour + 38 * HOUR_MS,
+          endTime: baseHour + 39 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-149',
+          startTime: baseHour + 86 * HOUR_MS,
+          endTime: baseHour + 87 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+      ],
+    },
+    {
+      id: 'off-17',
+      title: 'Portfolio UI Critique & Brand Storytelling',
+      description: 'Polish your design case studies, visual hierarchy, and interactive Figma flows.',
+      mentorId: 'm-neha',
+      category: 'Design',
+      level: 'Intermediate',
+      duration: 30,
+      creditCost: 2,
+      averageRating: 4.85,
+      ratingCount: 16,
+      createdAt: now - 2 * DAY_MS,
+      slots: [
+        {
+          id: 'slot-150',
+          startTime: now + 4 * HOUR_MS,
+          endTime: now + 4 * HOUR_MS + 30 * MIN_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-151',
+          startTime: baseHour + 29 * HOUR_MS,
+          endTime: baseHour + 29 * HOUR_MS + 30 * MIN_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-152',
+          startTime: baseHour + 77 * HOUR_MS,
+          endTime: baseHour + 77 * HOUR_MS + 30 * MIN_MS,
+          bookedByBookingId: null,
+        },
+      ],
+    },
+    {
+      id: 'off-18',
+      title: 'Docker Containers & GitHub Actions CI/CD',
+      description: 'Containerize full-stack projects and automate zero-downtime cloud deployments.',
+      mentorId: 'm-ishaan',
+      category: 'Programming',
+      level: 'Beginner',
+      duration: 60,
+      creditCost: 3,
+      averageRating: 4.8,
+      ratingCount: 13,
+      createdAt: now - 1 * DAY_MS,
+      slots: [
+        {
+          id: 'slot-153',
+          startTime: now + 10 * HOUR_MS,
+          endTime: now + 11 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-154',
+          startTime: baseHour + 44 * HOUR_MS,
+          endTime: baseHour + 45 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-155',
+          startTime: baseHour + 92 * HOUR_MS,
+          endTime: baseHour + 93 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+      ],
+    },
+    {
+      id: 'off-19',
+      title: 'Dynamic Programming & Combinatorics Lab',
+      description: 'Turn recursive intuition into fast bottom-up DP solutions for coding interviews.',
+      mentorId: 'm-siddharth',
+      category: 'Academics',
+      level: 'Advanced',
+      duration: 60,
+      creditCost: 4,
+      averageRating: 4.9,
+      ratingCount: 19,
+      createdAt: now - 1 * DAY_MS,
+      slots: [
+        {
+          id: 'slot-156',
+          startTime: now + 11 * HOUR_MS,
+          endTime: now + 12 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-157',
+          startTime: baseHour + 50 * HOUR_MS,
+          endTime: baseHour + 51 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-158',
+          startTime: baseHour + 100 * HOUR_MS,
+          endTime: baseHour + 101 * HOUR_MS,
+          bookedByBookingId: null,
+        },
+      ],
+    },
+    {
+      id: 'off-20',
+      title: 'Mock Technical Interviews & Presentation Skills',
+      description: 'Practice structured engineering communication, whiteboarding clarity, and Q&A poise.',
+      mentorId: 'm-kavya',
+      category: 'Languages',
+      level: 'Beginner',
+      duration: 30,
+      creditCost: 2,
+      averageRating: 4.9,
+      ratingCount: 17,
+      createdAt: now - 1 * DAY_MS,
+      slots: [
+        {
+          id: 'slot-159',
+          startTime: now + 5 * HOUR_MS,
+          endTime: now + 5 * HOUR_MS + 30 * MIN_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-160',
+          startTime: baseHour + 36 * HOUR_MS,
+          endTime: baseHour + 36 * HOUR_MS + 30 * MIN_MS,
+          bookedByBookingId: null,
+        },
+        {
+          id: 'slot-161',
+          startTime: baseHour + 88 * HOUR_MS,
+          endTime: baseHour + 88 * HOUR_MS + 30 * MIN_MS,
+          bookedByBookingId: null,
+        },
+      ],
+    },
   ];
 
   const bookings: Booking[] = [
@@ -720,14 +988,49 @@ export function createInitialState(now: number = Date.now()): SkillSwapState {
     ledger,
     selectedMemberId: 'm-aarav',
     nextBookingSeq: 1006,
-    nextOfferSeq: 15,
-    nextSlotSeq: 144,
+    nextOfferSeq: 21,
+    nextSlotSeq: 162,
     nextLedgerSeq: 1006,
   };
 }
 
+function hydrateStateWithLocationsAndMentors(
+  existing: SkillSwapState,
+  now: number
+): SkillSwapState {
+  const seed = createInitialState(now);
+  const seedMemberMap = new Map(seed.members.map((m) => [m.id, m]));
+
+  const existingMemberIds = new Set(existing.members.map((m) => m.id));
+  const updatedMembers = existing.members.map((m) => ({
+    ...m,
+    location: m.location ?? seedMemberMap.get(m.id)?.location ?? 'Pune',
+  }));
+  for (const sm of seed.members) {
+    if (!existingMemberIds.has(sm.id)) {
+      updatedMembers.push(sm);
+    }
+  }
+
+  const existingOfferIds = new Set(existing.offers.map((o) => o.id));
+  const updatedOffers = [...existing.offers];
+  for (const so of seed.offers) {
+    if (!existingOfferIds.has(so.id)) {
+      updatedOffers.push(so);
+    }
+  }
+
+  return {
+    ...existing,
+    members: updatedMembers,
+    offers: updatedOffers,
+    nextOfferSeq: Math.max(existing.nextOfferSeq ?? 21, seed.nextOfferSeq),
+    nextSlotSeq: Math.max(existing.nextSlotSeq ?? 162, seed.nextSlotSeq),
+  };
+}
+
 /**
- * Loads state from localStorage with validation, falling back to fresh demo data.
+ * Loads state from localStorage with validation, safely hydrating regional mentors & locations.
  */
 export function loadState(now: number = Date.now()): SkillSwapState {
   if (typeof window === 'undefined' || !window.localStorage) {
@@ -754,7 +1057,12 @@ export function loadState(now: number = Date.now()): SkillSwapState {
       saveState(initial);
       return initial;
     }
-    return parsed as unknown as SkillSwapState;
+    const hydrated = hydrateStateWithLocationsAndMentors(
+      parsed as unknown as SkillSwapState,
+      now
+    );
+    saveState(hydrated);
+    return hydrated;
   } catch {
     const initial = createInitialState(now);
     saveState(initial);

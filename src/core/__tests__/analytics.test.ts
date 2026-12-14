@@ -5,6 +5,7 @@ import {
   createInitialState,
 } from '../skillSwapEngine';
 import {
+  getBestMentorsByLocation,
   getMemberAchievements,
   getPlatformImpactStats,
   getRecentLearningActivity,
@@ -19,10 +20,18 @@ describe('Real-Time Analytics & Achievement Badges', () => {
 
     expect(stats.completedExchanges).toBe(0);
     expect(stats.completedSessions).toBe(0);
-    expect(stats.activeMentors).toBe(5);
+    expect(stats.activeMentors).toBe(11);
     // Meera (3+3=6) + Kabir (2+1+1=4) = 10 credits committed in active bookings
     expect(stats.totalCreditsExchanged).toBe(10);
     expect(stats.settledMentorCredits).toBe(0);
+
+    const puneMentors = getBestMentorsByLocation(state, 'Pune', NOW);
+    expect(puneMentors.map((m) => m.member.location)).toEqual(['Pune', 'Pune']);
+    expect(puneMentors[0].member.id).toBe('m-vikram');
+
+    const blrMentors = getBestMentorsByLocation(state, 'Bengaluru', NOW);
+    expect(blrMentors.map((m) => m.member.location)).toEqual(['Bengaluru', 'Bengaluru']);
+    expect(blrMentors[0].member.id).toBe('m-ananya');
 
     const activity = getRecentLearningActivity(state);
     expect(activity.recentBookingsCount).toBe(5);

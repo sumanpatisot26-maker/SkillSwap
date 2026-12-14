@@ -1,5 +1,5 @@
-import type { SkillSwapState } from '../types/skillswap';
-import { getTopMentorsLeaderboard } from './skillSwapEngine';
+import type { CityLocation, Member, SkillOffer, SkillSwapState } from '../types/skillswap';
+import { getOpenFutureSlotsCount, getTopMentorsLeaderboard } from './skillSwapEngine';
 
 export interface PlatformImpactStats {
   completedExchanges: number;
@@ -217,4 +217,76 @@ export function getRecentLearningActivity(state: SkillSwapState): LearningActivi
     creditsSpentTotal,
     items: items.slice(0, 8),
   };
+}
+
+export interface RegionalMentorMatch {
+  member: Member;
+  topOffer: SkillOffer;
+  offerCount: number;
+  averageRating: number;
+  totalReviews: number;
+  completedSessions: number;
+  openSlots: number;
+}
+
+/**
+ * Finds and ranks top-rated mentors in the user's selected location/area.
+ */
+export function getBestMentorsByLocation(
+  state: SkillSwapState,
+  location: 'All' | CityLocation,
+  now: number = Date.now()
+): RegionalMentorMatch[] {
+  const candidates = state.members.filter(
+    (m) => location === 'All' || m.location === location
+  );
+
+  const ranked: RegionalMentorMatch[] = [];
+
+  for (const member of candidates) {
+    const memberOffers = state.offers.filter((o) => o.mentorId === member.id);
+    if (memberOffers.length === 0) continue;
+
+    const totalReviews = memberOffers.reduce((s, o) => s + o.ratingCount, 0);
+    const weightedSum = memberOffers.reduce(
+      (s, o) => s + o.averageRating * o.ratingCount,
+      0
+    );
+    const averageRating =
+      totalReviews > 0 ? Number((weightedSum / totalReviews).toFixed(2)) : 0;
+
+    const completedSessions = state.bookings.filter(
+      (b) => b.mentorId === member.id && b.status === 'Completed'
+    ).length;
+
+    const openSlots = memberOffers.reduce(
+      (s, o) => s + getOpenFutureSlotsCount(o, state.bookings, now),
+      0
+    );
+
+    const sortedOffers = [...memberOffers].sort((a, b) => {
+      const aOpen = getOpenFutureSlotsCount(a, state.bookings, now) > 0 ? 1 : 0;
+      const bOpen = getOpenFutureSlotsCount(b, state.bookings, now) > 0 ? 1 : 0;
+      if (aOpen !== bOpen) return bOpen - aOpen;
+      return b.averageRating - a.averageRating || b.ratingCount - a.ratingCount;
+    });
+
+    ranked.push({
+      member,
+      topOffer: sortedOffers[0],
+      offerCount: memberOffers.length,
+      averageRating,
+      totalReviews,
+      completedSessions,
+      openSlots,
+    });
+  }
+
+  return ranked.sort(
+    (a, b) =>
+      b.completedSessions - a.completedSessions ||
+      b.averageRating - a.averageRating ||
+      b.totalReviews - a.totalReviews ||
+      b.openSlots - a.openSlots
+  );
 }

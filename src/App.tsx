@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, AlertCircle, X, RotateCcw } from 'lucide-react';
-import type { Booking, CreateOfferInput, SkillOffer, SkillSwapState } from './types/skillswap';
+import type { Booking, CityLocation, CreateOfferInput, SkillOffer, SkillSwapState } from './types/skillswap';
 import {
+  LOCATION_STORAGE_KEY,
   THEME_STORAGE_KEY,
   bookSession,
   cancelBooking,
@@ -42,6 +43,19 @@ export function App() {
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoStep, setDemoStep] = useState(0);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const [selectedLocation, setSelectedLocation] = useState<'All' | CityLocation>(() => {
+    if (typeof window === 'undefined') return 'All';
+    return (window.localStorage.getItem(LOCATION_STORAGE_KEY) as 'All' | CityLocation) || 'All';
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LOCATION_STORAGE_KEY, selectedLocation);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [selectedLocation]);
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -185,8 +199,10 @@ export function App() {
           state={state}
           activeMember={activeMember}
           activeBalance={activeBalance}
+          selectedLocation={selectedLocation}
           darkMode={darkMode}
           demoOpen={demoOpen}
+          onSelectLocation={setSelectedLocation}
           onToggleDarkMode={() => setDarkMode((d) => !d)}
           onSelectMember={handleSelectMember}
           onToggleDemo={() => {
@@ -214,6 +230,9 @@ export function App() {
               activeMember={activeMember}
               activeBalance={activeBalance}
               activeBookingsCount={activeBookingsCount}
+              selectedLocation={selectedLocation}
+              onSelectLocation={setSelectedLocation}
+              onOpenOffer={(offer) => setBookingOfferId(offer.id)}
               onNavigateTab={setActiveTab}
               onStartDemo={startDemo}
             />
@@ -224,6 +243,8 @@ export function App() {
               state={state}
               activeMember={activeMember}
               activeBalance={activeBalance}
+              selectedLocation={selectedLocation}
+              onSelectLocation={setSelectedLocation}
               onOpenBooking={(offer) => setBookingOfferId(offer.id)}
             />
           )}

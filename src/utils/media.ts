@@ -11,6 +11,12 @@ export const MENTOR_AVATARS: Record<string, string> = {
   'm-kabir': '/images/mentor-kabir.jpg',
   'm-rohan': '/images/mentor-rohan.jpg',
   'm-priya': '/images/mentor-priya.jpg',
+  'm-vikram': '/images/mentor-vikram.jpg',
+  'm-ananya': '/images/mentor-ananya.jpg',
+  'm-neha': '/images/mentor-neha.jpg',
+  'm-ishaan': '/images/mentor-ishaan.jpg',
+  'm-siddharth': '/images/mentor-siddharth.jpg',
+  'm-kavya': '/images/mentor-kavya.jpg',
 };
 
 export function getMemberAvatarUrl(memberId: string): string {

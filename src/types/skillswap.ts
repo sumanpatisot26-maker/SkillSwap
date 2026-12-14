@@ -16,10 +16,19 @@ export type LedgerType = 'Booking' | 'Refund' | 'Earning';
 
 export type SlotStatus = 'Available' | 'Taken' | 'Past';
 
+export type CityLocation =
+  | 'Pune'
+  | 'Bengaluru'
+  | 'Mumbai'
+  | 'Delhi NCR'
+  | 'Hyderabad'
+  | 'Chennai';
+
 export interface Member {
   id: string;
   name: string;
   role: string;
+  location: CityLocation;
   bio: string;
   avatarColor: string;
   initials: string;

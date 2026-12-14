@@ -1,14 +1,16 @@
-import { Sun, Moon, Layers, Coins, ChevronDown, Compass, Menu } from 'lucide-react';
-import type { Member, SkillSwapState } from '../types/skillswap';
-import { getMemberBalance } from '../core/skillSwapEngine';
+import { Sun, Moon, Layers, Coins, ChevronDown, Compass, Menu, MapPin } from 'lucide-react';
+import type { CityLocation, Member, SkillSwapState } from '../types/skillswap';
+import { LOCATIONS, getMemberBalance } from '../core/skillSwapEngine';
 import { MentorAvatar } from './MentorAvatar';
 
 interface HeaderProps {
   state: SkillSwapState;
   activeMember: Member;
   activeBalance: number;
+  selectedLocation: 'All' | CityLocation;
   darkMode: boolean;
   demoOpen: boolean;
+  onSelectLocation: (location: 'All' | CityLocation) => void;
   onToggleDarkMode: () => void;
   onSelectMember: (memberId: string) => void;
   onToggleDemo: () => void;
@@ -19,8 +21,10 @@ export function Header({
   state,
   activeMember,
   activeBalance,
+  selectedLocation,
   darkMode,
   demoOpen,
+  onSelectLocation,
   onToggleDarkMode,
   onSelectMember,
   onToggleDemo,
@@ -60,8 +64,32 @@ export function Header({
           </div>
         </div>
 
-        {/* Right: Member Switcher + Balance + Explore Demo + Theme Toggle */}
-        <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+        {/* Right: Location Selector + Member Switcher + Balance + Explore Demo + Theme Toggle */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+          {/* Location Area Selector */}
+          <div className="relative hidden md:flex items-center gap-1.5 rounded-xl border border-violet-200 dark:border-[#241044] bg-white dark:bg-[#191236] px-2.5 py-1.5 shadow-xs hover:border-[#7138F5]/60 transition-colors">
+            <MapPin className="h-3.5 w-3.5 text-[#7138F5] dark:text-[#22D3EE] shrink-0" />
+            <label htmlFor="header-location-select" className="sr-only">
+              Select Your Location
+            </label>
+            <select
+              id="header-location-select"
+              value={selectedLocation}
+              onChange={(e) => onSelectLocation(e.target.value as 'All' | CityLocation)}
+              className="appearance-none bg-transparent pr-4 text-xs font-semibold text-[#100D27] dark:text-white focus:outline-none cursor-pointer"
+            >
+              <option value="All" className="bg-white dark:bg-[#100D27]">
+                All Areas
+              </option>
+              {LOCATIONS.map((city) => (
+                <option key={city} value={city} className="bg-white dark:bg-[#100D27]">
+                  {city}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="h-3 w-3 text-slate-400 pointer-events-none absolute right-2" />
+          </div>
+
           {/* Active Demo Member Selector */}
           <div className="relative flex items-center gap-2 rounded-xl border border-violet-200 dark:border-[#241044] bg-white dark:bg-[#191236] pl-2 pr-2.5 py-1.5 shadow-xs flex-1 sm:flex-initial min-w-0 hover:border-[#7138F5]/60 transition-colors">
             <MentorAvatar

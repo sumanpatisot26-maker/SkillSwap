@@ -16,17 +16,19 @@ const NOW = 1_765_700_000_000;
 const HOUR_MS = 60 * 60 * 1000;
 
 describe('SkillSwap Engine & Business Rules', () => {
-  it('initializes 5 demo members, 14 offers, and exact starting ledger balances', () => {
+  it('initializes 11 demo members across 6 cities, 20 offers, and exact starting ledger balances', () => {
     const state = createInitialState(NOW);
-    expect(state.members).toHaveLength(5);
-    expect(state.offers).toHaveLength(14);
+    expect(state.members).toHaveLength(11);
+    expect(state.offers).toHaveLength(20);
 
-    // Exact expected balances: Aarav=10, Meera=4, Kabir=6, Rohan=10, Priya=10
+    // Exact expected balances: Aarav=10, Meera=4, Kabir=6, Rohan=10, Priya=10, and 10 for regional mentors
     expect(getMemberBalance(state, 'm-aarav')).toBe(10);
     expect(getMemberBalance(state, 'm-meera')).toBe(4);
     expect(getMemberBalance(state, 'm-kabir')).toBe(6);
     expect(getMemberBalance(state, 'm-rohan')).toBe(10);
     expect(getMemberBalance(state, 'm-priya')).toBe(10);
+    expect(getMemberBalance(state, 'm-vikram')).toBe(10);
+    expect(getMemberBalance(state, 'm-ananya')).toBe(10);
 
     for (const m of state.members) {
       const summary = getWalletSummary(state, m.id);
@@ -213,7 +215,7 @@ describe('SkillSwap Engine & Business Rules', () => {
     );
     expect(validOffer.ok).toBe(true);
     if (validOffer.ok) {
-      expect(validOffer.state.offers).toHaveLength(15);
+      expect(validOffer.state.offers).toHaveLength(21);
     }
   });
 });
