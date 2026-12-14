@@ -12,6 +12,7 @@ import {
   BookOpen,
   CalendarClock,
   Wallet,
+  Compass,
 } from 'lucide-react';
 import type {
   Member,
@@ -27,6 +28,7 @@ import {
   getRecommendedOffers,
 } from '../core/skillSwapEngine';
 import type { NavTab } from './NavigationTabs';
+import { ImpactSection } from './ImpactSection';
 
 type SortOption = 'rating-desc' | 'cost-asc' | 'cost-desc';
 
@@ -36,6 +38,7 @@ interface MarketplaceViewProps {
   activeBalance: number;
   onOpenBooking: (offer: SkillOffer) => void;
   onNavigateTab: (tab: NavTab) => void;
+  onStartDemo: () => void;
 }
 
 const CATEGORY_THEME: Record<
@@ -80,6 +83,7 @@ export function MarketplaceView({
   activeBalance,
   onOpenBooking,
   onNavigateTab,
+  onStartDemo,
 }: MarketplaceViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'All' | SkillCategory>('All');
@@ -149,11 +153,11 @@ export function MarketplaceView({
   return (
     <div className="space-y-5">
       {/* Compact Hero / Overview Strip */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] px-5 py-4 sm:px-6 sm:py-5 shadow-xs">
+      <section className="rounded-2xl border border-violet-200/80 dark:border-slate-800 bg-gradient-to-r from-white via-violet-50/40 to-cyan-50/40 dark:from-[#111827] dark:via-[#141736] dark:to-[#0F172A] px-5 py-4 sm:px-6 sm:py-5 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1 max-w-2xl">
+          <div className="space-y-1.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-400/25 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 dark:bg-violet-500/15 border border-violet-200/80 dark:border-violet-400/25 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-cyan-300">
                 <Sparkles className="h-3 w-3" />
                 Teach an hour. Learn an hour.
               </span>
@@ -161,9 +165,19 @@ export function MarketplaceView({
                 {activeMember.role}
               </span>
             </div>
-            <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Welcome back, {activeMember.name}
-            </h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Welcome back, {activeMember.name}
+              </h1>
+              <button
+                type="button"
+                onClick={onStartDemo}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-violet-500/30 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-violet-700 dark:text-cyan-300 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors cursor-pointer"
+              >
+                <Compass className="h-3.5 w-3.5" />
+                <span>Explore Demo</span>
+              </button>
+            </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               {activeMember.bio}
             </p>
@@ -524,6 +538,13 @@ export function MarketplaceView({
           })}
         </div>
       )}
+
+      {/* Impact Analytics, Top 3 Leaderboard, Achievements, How It Works & Evaluation Info */}
+      <ImpactSection
+        state={state}
+        activeMember={activeMember}
+        onStartDemo={onStartDemo}
+      />
     </div>
   );
 }

@@ -23,6 +23,7 @@ import { BookingModal } from './components/BookingModal';
 import { WalletView } from './components/WalletView';
 import { MySessionsView } from './components/MySessionsView';
 import { MentorDeskView } from './components/MentorDeskView';
+import { DemoWalkthrough } from './components/DemoWalkthrough';
 
 interface ToastState {
   id: number;
@@ -36,6 +37,8 @@ export function App() {
   const [bookingOfferId, setBookingOfferId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [demoStep, setDemoStep] = useState(0);
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -160,8 +163,18 @@ export function App() {
         activeMember={activeMember}
         activeBalance={activeBalance}
         darkMode={darkMode}
+        demoOpen={demoOpen}
         onToggleDarkMode={() => setDarkMode((d) => !d)}
         onSelectMember={handleSelectMember}
+        onToggleDemo={() => {
+          setDemoOpen((open) => {
+            if (!open) {
+              setDemoStep(0);
+              setActiveTab('marketplace');
+            }
+            return !open;
+          });
+        }}
       />
 
       <NavigationTabs
@@ -180,6 +193,10 @@ export function App() {
             activeBalance={activeBalance}
             onOpenBooking={(offer) => setBookingOfferId(offer.id)}
             onNavigateTab={setActiveTab}
+            onStartDemo={() => {
+              setDemoStep(0);
+              setDemoOpen(true);
+            }}
           />
         )}
 
@@ -288,6 +305,17 @@ export function App() {
           </div>
         </div>
       )}
+
+      {/* Interactive Demo Walkthrough */}
+      <DemoWalkthrough
+        isOpen={demoOpen}
+        stepIndex={demoStep}
+        onStepChange={setDemoStep}
+        onClose={() => setDemoOpen(false)}
+        onNavigateTab={setActiveTab}
+        onSelectMember={handleSelectMember}
+        onOpenSampleOffer={(offerId) => setBookingOfferId(offerId)}
+      />
 
       {/* Global Toast */}
       {toast && (

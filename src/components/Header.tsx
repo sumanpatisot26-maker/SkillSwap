@@ -1,4 +1,4 @@
-import { Sun, Moon, Layers, Coins, ChevronDown } from 'lucide-react';
+import { Sun, Moon, Layers, Coins, ChevronDown, Compass } from 'lucide-react';
 import type { Member, SkillSwapState } from '../types/skillswap';
 import { getMemberBalance } from '../core/skillSwapEngine';
 
@@ -7,8 +7,10 @@ interface HeaderProps {
   activeMember: Member;
   activeBalance: number;
   darkMode: boolean;
+  demoOpen: boolean;
   onToggleDarkMode: () => void;
   onSelectMember: (memberId: string) => void;
+  onToggleDemo: () => void;
 }
 
 export function Header({
@@ -16,16 +18,18 @@ export function Header({
   activeMember,
   activeBalance,
   darkMode,
+  demoOpen,
   onToggleDarkMode,
   onSelectMember,
+  onToggleDemo,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-auto min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
         {/* Left: Brand + Roll Number */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 to-indigo-600 text-white shadow-sm ring-1 ring-inset ring-white/15">
-            <Layers className="h-4.5 w-4.5 text-indigo-200" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#111329] via-[#28245C] to-violet-600 text-white shadow-sm ring-1 ring-inset ring-white/15">
+            <Layers className="h-4.5 w-4.5 text-cyan-300" />
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -87,7 +91,20 @@ export function Header({
             </span>
           </div>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleDemo}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+                demoOpen
+                  ? 'bg-violet-600 text-white shadow-xs'
+                  : 'bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 hover:from-violet-700 hover:to-cyan-700 text-white shadow-xs'
+              }`}
+            >
+              <Compass className="h-3.5 w-3.5" />
+              <span>Explore Demo</span>
+            </button>
+
             <button
               type="button"
               onClick={onToggleDarkMode}
