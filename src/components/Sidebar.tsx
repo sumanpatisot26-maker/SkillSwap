@@ -4,7 +4,6 @@ import {
   Wallet,
   CalendarCheck2,
   GraduationCap,
-  Layers,
   Compass,
   Coins,
   X,
@@ -13,6 +12,7 @@ import {
 import type { Member } from '../types/skillswap';
 import type { NavTab } from './NavigationTabs';
 import { MentorAvatar } from './MentorAvatar';
+import { SkillSwapLogo3D } from './SkillSwap3DSymbols';
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -75,9 +75,7 @@ export function Sidebar({
         {/* Brand */}
         <div className="flex items-center justify-between px-2 pt-1">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFBF45] via-[#A855F7] to-[#7138F5] dark:from-[#7138F5] dark:to-[#22D3EE] shadow-md shadow-[#FFBF45]/20 dark:shadow-[#7138F5]/30">
-              <Layers className="h-4.5 w-4.5 text-white" />
-            </div>
+            <SkillSwapLogo3D className="h-10 w-10 shrink-0" />
             <div>
               <span className="font-display text-base font-extrabold tracking-tight block leading-none">
                 SkillSwap

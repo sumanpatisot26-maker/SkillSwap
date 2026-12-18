@@ -1,7 +1,8 @@
-import { Sun, Moon, Layers, Coins, ChevronDown, Compass, Menu, MapPin, Mic } from 'lucide-react';
+import { Sun, Moon, Coins, ChevronDown, Compass, Menu, MapPin, Mic } from 'lucide-react';
 import type { CityLocation, Member, SkillSwapState } from '../types/skillswap';
 import { LOCATIONS, getMemberBalance } from '../core/skillSwapEngine';
 import { MentorAvatar } from './MentorAvatar';
+import { SkillSwapLogo3D } from './SkillSwap3DSymbols';
 
 interface HeaderProps {
   state: SkillSwapState;
@@ -46,8 +47,8 @@ export function Header({
             <Menu className="h-4.5 w-4.5" />
           </button>
 
-          <div className="lg:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3D1D72] via-[#7138F5] to-[#FFBF45] dark:from-[#100D27] dark:via-[#241044] dark:to-[#7138F5] text-white shadow-sm">
-            <Layers className="h-4.5 w-4.5 text-[#FFBF45] dark:text-[#22D3EE]" />
+          <div className="lg:hidden flex h-9 w-9 shrink-0 items-center justify-center">
+            <SkillSwapLogo3D className="h-9 w-9" />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 min-w-0">

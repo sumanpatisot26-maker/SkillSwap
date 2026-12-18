@@ -56,6 +56,17 @@
   animation: floatSlow 5s ease-in-out infinite;
 }
 
+.symbol-3d {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+  transform: perspective(600px) rotateX(0deg) rotateY(0deg) translateZ(0px);
+  transform-style: preserve-3d;
+}
+
+.group:hover .symbol-3d,
+.symbol-3d:hover {
+  transform: perspective(600px) rotateX(8deg) rotateY(-12deg) translateY(-2px) scale(1.06);
+}
+
 @keyframes toastSlideIn {
   from {
     opacity: 0;

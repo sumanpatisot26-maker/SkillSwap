@@ -11,6 +11,7 @@ import {
 import type { LedgerType, Member, SkillSwapState } from '../types/skillswap';
 import { exportLedgerCsv, getWalletSummary } from '../core/skillSwapEngine';
 import { formatShortDateTime } from '../utils/format';
+import { Coin3DSymbol } from './SkillSwap3DSymbols';
 
 interface WalletViewProps {
   state: SkillSwapState;
@@ -89,14 +90,15 @@ export function WalletView({ state, activeMember, onNotifySuccess }: WalletViewP
               <p className="text-xs font-medium text-[#E5DAFF] dark:text-slate-400">
                 {activeMember.name} · Available Balance
               </p>
-              <div className="mt-1 flex items-baseline gap-2.5">
+              <div className="mt-1 flex items-center gap-3">
+                <Coin3DSymbol className="h-11 w-11 shrink-0" />
                 <span
                   data-testid="wallet-balance"
                   className="font-mono text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-[#FFBF45] dark:text-white"
                 >
                   {summary.balance}
                 </span>
-                <span className="text-sm font-semibold text-[#E5DAFF] dark:text-indigo-300">credits</span>
+                <span className="text-sm font-semibold text-[#E5DAFF] dark:text-indigo-300 self-end pb-1">credits</span>
               </div>
             </div>
           </div>

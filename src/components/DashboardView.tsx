@@ -5,26 +5,20 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
-  BookOpenCheck,
   CalendarCheck2,
   CheckCircle2,
   Coins,
   Compass,
-  Crown,
-  Flame,
   GraduationCap,
   Lock,
   MapPin,
   Medal,
   Mic,
-  Repeat2,
   Share2,
   ShieldCheck,
   Sparkles,
   Star,
   Store,
-  Trophy,
-  Users,
   Wallet,
   XCircle,
 } from 'lucide-react';
@@ -40,7 +34,6 @@ import {
   getMemberAchievements,
   getPlatformImpactStats,
   getRecentLearningActivity,
-  type AchievementBadge,
 } from '../core/analytics';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import { formatShortDateTime } from '../utils/format';
@@ -49,6 +42,14 @@ import { SmartImage } from './SmartImage';
 import { MentorAvatar } from './MentorAvatar';
 import { HeroCarousel } from './HeroCarousel';
 import { AiVideoAdStudio } from './AiVideoAdStudio';
+import {
+  Coin3DSymbol,
+  ExchangeCube3DSymbol,
+  MentorOrb3DSymbol,
+  SessionGem3DSymbol,
+  ShieldBadge3DSymbol,
+  Trophy3DSymbol,
+} from './SkillSwap3DSymbols';
 import type { NavTab } from './NavigationTabs';
 
 interface DashboardViewProps {
@@ -63,13 +64,6 @@ interface DashboardViewProps {
   onStartDemo: () => void;
   onOpenAiVoice: (prompt?: string) => void;
 }
-
-const BADGE_ICONS: Record<AchievementBadge['id'], typeof Award> = {
-  'first-session': CheckCircle2,
-  'knowledge-sharer': Share2,
-  'top-mentor': Crown,
-  'active-learner': Flame,
-};
 
 const PODIUM_STYLES = [
   {
@@ -397,14 +391,12 @@ export function DashboardView({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-[#FFBF45]/45 dark:border-[#7138F5]/30 bg-[#271449]/92 dark:bg-[#191236] backdrop-blur-md p-5 shadow-md hover:-translate-y-0.5 hover:border-[#FFBF45] transition-all">
+          <div className="group rounded-2xl border border-[#FFBF45]/45 dark:border-[#7138F5]/30 bg-[#271449]/92 dark:bg-[#191236] backdrop-blur-md p-5 shadow-md hover:-translate-y-0.5 hover:border-[#FFBF45] transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#E9DDFD] dark:text-[#C4B5FD]">
                 Completed Skill Exchanges
               </span>
-              <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#FFBF45] to-[#F59E0B] dark:from-[#7138F5] dark:to-[#9333EA] text-[#1B0D36] dark:text-white flex items-center justify-center shadow-xs">
-                <Repeat2 className="h-4.5 w-4.5" />
-              </span>
+              <ExchangeCube3DSymbol className="h-10 w-10 shrink-0" />
             </div>
             <p className="mt-3 font-mono text-3xl font-extrabold tabular-nums text-[#FFBF45] dark:text-white">
               {animExchanges}
@@ -414,14 +406,12 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#C4B5FD] dark:border-[#7138F5]/30 bg-[#EFE9FC]/95 dark:bg-[#191236] p-5 shadow-md hover:-translate-y-0.5 hover:border-[#FFBF45] transition-all">
+          <div className="group rounded-2xl border border-[#C4B5FD] dark:border-[#7138F5]/30 bg-[#EFE9FC]/95 dark:bg-[#191236] p-5 shadow-md hover:-translate-y-0.5 hover:border-[#FFBF45] transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#4B3278] dark:text-[#C4B5FD]">
                 Completed Sessions
               </span>
-              <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#7138F5] to-[#EC4899] dark:from-[#9333EA] dark:to-indigo-600 text-white flex items-center justify-center shadow-xs">
-                <BookOpenCheck className="h-4.5 w-4.5" />
-              </span>
+              <SessionGem3DSymbol className="h-10 w-10 shrink-0" />
             </div>
             <p className="mt-3 font-mono text-3xl font-extrabold tabular-nums text-[#1F0F3D] dark:text-white">
               {animSessions}
@@ -431,14 +421,12 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#FFBF45]/45 dark:border-[#7138F5]/30 bg-[#271449]/92 dark:bg-[#191236] backdrop-blur-md p-5 shadow-md hover:-translate-y-0.5 hover:border-[#FFBF45] transition-all">
+          <div className="group rounded-2xl border border-[#FFBF45]/45 dark:border-[#7138F5]/30 bg-[#271449]/92 dark:bg-[#191236] backdrop-blur-md p-5 shadow-md hover:-translate-y-0.5 hover:border-[#FFBF45] transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#E9DDFD] dark:text-[#C4B5FD]">
                 Active Mentors
               </span>
-              <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#EC4899] to-[#7138F5] dark:from-[#22D3EE] dark:to-indigo-600 text-white flex items-center justify-center shadow-xs">
-                <Users className="h-4.5 w-4.5" />
-              </span>
+              <MentorOrb3DSymbol className="h-10 w-10 shrink-0" />
             </div>
             <p className="mt-3 font-mono text-3xl font-extrabold tabular-nums text-[#FFBF45] dark:text-white">
               {animMentors}
@@ -448,14 +436,12 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#C4B5FD] dark:border-[#7138F5]/30 bg-[#EFE9FC]/95 dark:bg-[#191236] p-5 shadow-md hover:-translate-y-0.5 hover:border-[#FFBF45] transition-all">
+          <div className="group rounded-2xl border border-[#C4B5FD] dark:border-[#7138F5]/30 bg-[#EFE9FC]/95 dark:bg-[#191236] p-5 shadow-md hover:-translate-y-0.5 hover:border-[#FFBF45] transition-all">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#4B3278] dark:text-[#C4B5FD]">
                 Total Credits Exchanged
               </span>
-              <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#FFBF45] to-[#D97706] dark:from-emerald-500 dark:to-[#22D3EE] text-[#1B0D36] dark:text-white flex items-center justify-center shadow-xs">
-                <Coins className="h-4.5 w-4.5" />
-              </span>
+              <Coin3DSymbol className="h-10 w-10 shrink-0" />
             </div>
             <p className="mt-3 font-mono text-3xl font-extrabold tabular-nums text-[#1F0F3D] dark:text-white">
               {animCredits} <span className="text-sm font-semibold text-[#7138F5] dark:text-[#22D3EE]">cr</span>
@@ -472,7 +458,7 @@ export function DashboardView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-[#FFBF45]" />
+              <Trophy3DSymbol className="h-7 w-7 shrink-0" />
               <span>Top Mentors Leaderboard</span>
             </h2>
             <p className="text-xs text-[#EDE3FF] dark:text-[#C4B5FD]/75">
@@ -767,11 +753,10 @@ export function DashboardView({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {achievements.map((badge) => {
-            const Icon = BADGE_ICONS[badge.id];
             return (
               <div
                 key={badge.id}
-                className={`rounded-2xl border p-4 flex flex-col justify-between transition-all ${
+                className={`group rounded-2xl border p-4 flex flex-col justify-between transition-all ${
                   badge.unlocked
                     ? 'border-[#FFBF45] dark:border-emerald-400/35 bg-gradient-to-br from-[#2C1852] via-[#251345] to-[#1A0D33] text-white dark:from-emerald-500/10 dark:via-[#191236] dark:to-[#100D27] shadow-md'
                     : 'border-[#C4B5FD] dark:border-[#241044] bg-[#DDD2F6]/85 text-[#2D1754] dark:bg-[#100D27]/60 opacity-90'
@@ -779,15 +764,7 @@ export function DashboardView({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <div
-                      className={`relative h-11 w-11 rounded-2xl flex items-center justify-center ${
-                        badge.unlocked
-                          ? 'bg-gradient-to-br from-[#FFBF45] to-[#EC4899] dark:from-[#7138F5] dark:via-[#9333EA] dark:to-[#22D3EE] text-[#1B0D36] dark:text-white shadow-md shadow-[#FFBF45]/25'
-                          : 'bg-[#CBBBF2] dark:bg-[#241044] text-[#4B3278] dark:text-[#C4B5FD]/60'
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
+                    <ShieldBadge3DSymbol unlocked={badge.unlocked} className="h-12 w-12 shrink-0" />
 
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide shrink-0 ${
